@@ -60,6 +60,11 @@ import { TrabajadoresService } from '../core/trabajadores.service';
     } @else if (datos(); as d) {
 
       <p class="small text-muted">
+        @if (esTrabajador() && d.totales.trabajos_realizados === 0) {
+          <div class="alert alert-info">
+            Todavía no realizaste ningún trabajo. Tus indicadores aparecerán aquí.
+          </div>
+        }
         Periodo:
         @if (d.filtros.desde || d.filtros.hasta) {
           {{ d.filtros.desde || 'inicio' }} al {{ d.filtros.hasta || 'hoy' }}

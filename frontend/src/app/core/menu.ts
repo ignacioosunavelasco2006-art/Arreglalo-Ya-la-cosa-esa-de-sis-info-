@@ -40,7 +40,6 @@ export const MENU_POR_ROL: Record<string, ItemMenu[]> = {
     { ruta: '/calendario', texto: 'Calendario' },
     { ruta: '/rendimiento', texto: 'Rendimiento' },
     { ruta: '/mi-perfil', texto: 'Mi perfil' },
-    { ruta: '/mi-cuenta', texto: 'Mi cuenta' },
   ],
   inspector: [
     { ruta: '/inicio', texto: 'Inicio' },
