@@ -13,6 +13,7 @@ import { EstadoBadge } from '../../shared/estado-badge';
 import { BancariosSeccion } from './secciones/bancarios-seccion';
 import { DocumentosSeccion } from './secciones/documentos-seccion';
 import { ServiciosSeccion } from './secciones/servicios-seccion';
+import { MiCuenta } from '../mi-cuenta';
 
 @Component({
   selector: 'app-mi-perfil',
@@ -22,6 +23,7 @@ import { ServiciosSeccion } from './secciones/servicios-seccion';
     DocumentosSeccion,
     ServiciosSeccion,
     BancariosSeccion,
+    MiCuenta,
   ],
   template: `
     <h1 class="h3 mb-3">Mi perfil de trabajador</h1>
@@ -145,6 +147,13 @@ import { ServiciosSeccion } from './secciones/servicios-seccion';
             </div>
           </div>
         </div>
+      </div>
+      
+      <div>
+        @if (!cargando()) 
+        {
+          <app-mi-cuenta [compacta]="true" />
+        }
       </div>
 
       <!-- ============ Estado de verificación ============ -->

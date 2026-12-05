@@ -115,6 +115,111 @@ export class TrabajadoresService {
     };
   }
 
+  async miRendimiento(idTrabajador: number, desde?: string, hasta?: string) {
+    await this.buscarPerfil(idTrabajador);
+
+    const fechaValida = (fecha?: string) => {
+      if (!fecha) return true;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return false;
+
+      const date = new Date(`${fecha}T00:00:00.000Z`);
+      return !Number.isNaN(date.getTime()) &&
+        date.toISOString().slice(0, 10) === fecha;
+    };
+
+    if (!fechaValida(desde) || !fechaValida(hasta)) {
+      throw new BadRequestException('Las fechas deben tener formato YYYY-MM-DD');
+    }
+
+    if (desde && hasta && desde > hasta) {
+      throw new BadRequestException('"desde" no puede ser posterior a "hasta"');
+    }
+
+    const params = [idTrabajador, desde ?? null, hasta ?? null];
+
+    const [[trabajos], [cancelaciones], [ingresos], [calificaciones]] =
+      await Promise.all([
+        this.dataSource.query(
+          `SELECT COUNT(*)::int AS trabajos_realizados
+            FROM trabajos t
+            WHERE t.id_trabajador = $1
+              AND t.estado = 'terminado'
+              AND ($2::date IS NULL OR COALESCE(t.fecha_cierre, t.fecha_creacion)::date >= $2::date)
+              AND ($3::date IS NULL OR COALESCE(t.fecha_cierre, t.fecha_creacion)::date <= $3::date)`,
+          params,
+        ),
+        this.dataSource.query(
+          `SELECT COUNT(*)::int AS cancelaciones,
+                  COUNT(*) FILTER (WHERE c.cancelado_por = 'trabajador')::int
+                    AS canceladas_por_trabajador
+            FROM cancelaciones c
+            JOIN trabajos t ON t.id_trabajo = c.id_trabajo
+            WHERE t.id_trabajador = $1
+              AND c.estado = 'aprobada'
+              AND ($2::date IS NULL OR c.fecha_solicitud::date >= $2::date)
+              AND ($3::date IS NULL OR c.fecha_solicitud::date <= $3::date)`,
+          params,
+        ),
+        this.dataSource.query(
+          `SELECT COALESCE(SUM(p.monto), 0)::float AS ingresos
+            FROM pagos p
+            JOIN trabajos t ON t.id_trabajo = p.id_trabajo
+            WHERE t.id_trabajador = $1
+              AND p.tipo = 'liquidacion'
+              AND p.estado = 'confirmado'
+              AND ($2::date IS NULL OR p.fecha_pago::date >= $2::date)
+              AND ($3::date IS NULL OR p.fecha_pago::date <= $3::date)`,
+          params,
+        ),
+        this.dataSource.query(
+          `SELECT COUNT(*)::int AS total_calificaciones,
+                  ROUND(AVG(c.puntaje), 2)::float AS calificacion_promedio
+            FROM calificaciones c
+            WHERE c.id_trabajador = $1
+              AND ($2::date IS NULL OR c.fecha::date >= $2::date)
+              AND ($3::date IS NULL OR c.fecha::date <= $3::date)`,
+          params,
+        ),
+      ]);
+
+    const usuario = await this.usuarioRepository.findOneBy({
+      id_usuario: idTrabajador,
+    });
+
+    if (!usuario) {
+      throw new NotFoundException('Usuario no encontrado');
+    }
+
+    const promedio =
+      calificaciones.calificacion_promedio === null
+        ? null
+        : Number(calificaciones.calificacion_promedio);
+
+    const totales = {
+      trabajos_realizados: Number(trabajos.trabajos_realizados),
+      cancelaciones: Number(cancelaciones.cancelaciones),
+      ingresos: Number(ingresos.ingresos),
+      calificacion_promedio: promedio,
+    };
+
+    return {
+      filtros: { desde: desde ?? null, hasta: hasta ?? null },
+      totales,
+      trabajadores: [
+        {
+          id_usuario: idTrabajador,
+          nombres: usuario.nombres,
+          apellidos: usuario.apellidos,
+          ...totales,
+          canceladas_por_trabajador: Number(
+            cancelaciones.canceladas_por_trabajador,
+          ),
+          total_calificaciones: Number(calificaciones.total_calificaciones),
+        },
+      ],
+    };
+  }
+
   async actualizarPerfil(idUsuario: number, dto: ActualizarPerfilTrabajadorDto) {
     const perfil = await this.buscarPerfil(idUsuario);
 
@@ -638,7 +743,9 @@ export class TrabajadoresService {
 
   private async buscarPerfil(id: number) {
     const perfil = await this.perfilRepository.findOne({ where: { id_usuario: id } });
-    if (!perfil) throw new NotFoundException('Perfil de trabajador no encontrado');
+    if (!perfil) {
+      throw new NotFoundException('Primero crea tu perfil de trabajador');
+    }
     return perfil;
   }
 
