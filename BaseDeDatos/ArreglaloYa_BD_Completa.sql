@@ -2,7 +2,6 @@
 -- PostgreSQL database dump
 --
 
-\restrict hIUCO29XOZ7JrNn0NWKeJTC67zra6kayMf23bet18yAD5qLejQkteds1F2WZZpU
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -12,10 +11,8 @@
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
-SET transaction_timeout = 0;
 SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;
-SELECT pg_catalog.set_config('search_path', '', false);
 SET check_function_bodies = false;
 SET xmloption = content;
 SET client_min_messages = warning;
@@ -58,7 +55,6 @@ CREATE TABLE public.bitacora_auditoria (
 );
 
 
-ALTER TABLE public.bitacora_auditoria OWNER TO postgres;
 
 --
 -- TOC entry 278 (class 1259 OID 43781)
@@ -93,7 +89,6 @@ CREATE TABLE public.calificaciones (
 );
 
 
-ALTER TABLE public.calificaciones OWNER TO postgres;
 
 --
 -- TOC entry 262 (class 1259 OID 43549)
@@ -111,7 +106,6 @@ CREATE TABLE public.calificaciones_historial (
 );
 
 
-ALTER TABLE public.calificaciones_historial OWNER TO postgres;
 
 --
 -- TOC entry 261 (class 1259 OID 43548)
@@ -160,7 +154,6 @@ CREATE TABLE public.calificaciones_internas_cliente (
 );
 
 
-ALTER TABLE public.calificaciones_internas_cliente OWNER TO postgres;
 
 --
 -- TOC entry 263 (class 1259 OID 43567)
@@ -195,7 +188,6 @@ CREATE TABLE public.cancelaciones (
 );
 
 
-ALTER TABLE public.cancelaciones OWNER TO postgres;
 
 --
 -- TOC entry 257 (class 1259 OID 43499)
@@ -224,7 +216,6 @@ CREATE TABLE public.categorias_servicio (
 );
 
 
-ALTER TABLE public.categorias_servicio OWNER TO postgres;
 
 --
 -- TOC entry 225 (class 1259 OID 43079)
@@ -257,7 +248,6 @@ CREATE TABLE public.datos_bancarios (
 );
 
 
-ALTER TABLE public.datos_bancarios OWNER TO postgres;
 
 --
 -- TOC entry 280 (class 1259 OID 50476)
@@ -273,7 +263,6 @@ CREATE SEQUENCE public.datos_bancarios_id_dato_seq
     CACHE 1;
 
 
-ALTER SEQUENCE public.datos_bancarios_id_dato_seq OWNER TO postgres;
 
 --
 -- TOC entry 5769 (class 0 OID 0)
@@ -311,7 +300,6 @@ CREATE TABLE public.devoluciones (
 );
 
 
-ALTER TABLE public.devoluciones OWNER TO postgres;
 
 --
 -- TOC entry 269 (class 1259 OID 43638)
@@ -346,7 +334,6 @@ CREATE TABLE public.disponibilidad_trabajador (
 );
 
 
-ALTER TABLE public.disponibilidad_trabajador OWNER TO postgres;
 
 --
 -- TOC entry 234 (class 1259 OID 43189)
@@ -378,7 +365,6 @@ CREATE TABLE public.documentos_trabajador (
 );
 
 
-ALTER TABLE public.documentos_trabajador OWNER TO postgres;
 
 --
 -- TOC entry 230 (class 1259 OID 43136)
@@ -412,7 +398,6 @@ CREATE TABLE public.incidentes_trabajador (
 );
 
 
-ALTER TABLE public.incidentes_trabajador OWNER TO postgres;
 
 --
 -- TOC entry 271 (class 1259 OID 43682)
@@ -447,7 +432,6 @@ CREATE TABLE public.incrementos_precio (
 );
 
 
-ALTER TABLE public.incrementos_precio OWNER TO postgres;
 
 --
 -- TOC entry 250 (class 1259 OID 43425)
@@ -484,7 +468,6 @@ CREATE TABLE public.inspecciones (
 );
 
 
-ALTER TABLE public.inspecciones OWNER TO postgres;
 
 --
 -- TOC entry 236 (class 1259 OID 43213)
@@ -518,7 +501,6 @@ CREATE TABLE public.notificaciones (
 );
 
 
-ALTER TABLE public.notificaciones OWNER TO postgres;
 
 --
 -- TOC entry 276 (class 1259 OID 43759)
@@ -554,7 +536,6 @@ CREATE TABLE public.ofertas (
 );
 
 
-ALTER TABLE public.ofertas OWNER TO postgres;
 
 --
 -- TOC entry 242 (class 1259 OID 43300)
@@ -595,7 +576,6 @@ CREATE TABLE public.pagos (
 );
 
 
-ALTER TABLE public.pagos OWNER TO postgres;
 
 --
 -- TOC entry 255 (class 1259 OID 43472)
@@ -626,7 +606,6 @@ CREATE TABLE public.parametros_sistema (
 );
 
 
-ALTER TABLE public.parametros_sistema OWNER TO postgres;
 
 --
 -- TOC entry 229 (class 1259 OID 43103)
@@ -651,7 +630,6 @@ CREATE TABLE public.perfiles_trabajador (
 );
 
 
-ALTER TABLE public.perfiles_trabajador OWNER TO postgres;
 
 --
 -- TOC entry 268 (class 1259 OID 43625)
@@ -665,7 +643,6 @@ CREATE TABLE public.reclamo_evidencias (
 );
 
 
-ALTER TABLE public.reclamo_evidencias OWNER TO postgres;
 
 --
 -- TOC entry 267 (class 1259 OID 43624)
@@ -702,7 +679,6 @@ CREATE TABLE public.reclamos (
 );
 
 
-ALTER TABLE public.reclamos OWNER TO postgres;
 
 --
 -- TOC entry 265 (class 1259 OID 43590)
@@ -731,7 +707,6 @@ CREATE TABLE public.roles (
 );
 
 
-ALTER TABLE public.roles OWNER TO postgres;
 
 --
 -- TOC entry 220 (class 1259 OID 43011)
@@ -760,7 +735,6 @@ CREATE TABLE public.solicitud_fotos (
 );
 
 
-ALTER TABLE public.solicitud_fotos OWNER TO postgres;
 
 --
 -- TOC entry 240 (class 1259 OID 43286)
@@ -793,7 +767,6 @@ CREATE TABLE public.solicitudes_finalizacion (
 );
 
 
-ALTER TABLE public.solicitudes_finalizacion OWNER TO postgres;
 
 --
 -- TOC entry 253 (class 1259 OID 43454)
@@ -821,18 +794,20 @@ CREATE TABLE public.solicitudes_servicio (
     id_categoria integer NOT NULL,
     id_zona integer NOT NULL,
     descripcion text NOT NULL,
+    es_urgente boolean DEFAULT false NOT NULL,
+    motivo_urgencia character varying(500),
     direccion_exacta character varying(250) NOT NULL,
     fecha_deseada timestamp without time zone NOT NULL,
     presupuesto_aproximado numeric(10,2),
     estado character varying(20) DEFAULT 'abierta'::character varying NOT NULL,
     fecha_publicacion timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     fecha_vencimiento timestamp without time zone NOT NULL,
+    CONSTRAINT solicitudes_servicio_urgencia_check CHECK ((NOT es_urgente) OR (motivo_urgencia IS NOT NULL AND length(trim(motivo_urgencia)) >= 10)),
     CONSTRAINT solicitudes_servicio_estado_check CHECK (((estado)::text = ANY ((ARRAY['abierta'::character varying, 'contratada'::character varying, 'vencida'::character varying, 'cancelada'::character varying])::text[]))),
     CONSTRAINT solicitudes_servicio_presupuesto_aproximado_check CHECK ((presupuesto_aproximado > (0)::numeric))
 );
 
 
-ALTER TABLE public.solicitudes_servicio OWNER TO postgres;
 
 --
 -- TOC entry 238 (class 1259 OID 43247)
@@ -866,12 +841,11 @@ CREATE TABLE public.suspensiones (
     id_reclamo integer,
     id_supervisor integer,
     CONSTRAINT suspensiones_dias_duracion_check CHECK ((dias_duracion > 0)),
-    CONSTRAINT suspensiones_estado_check CHECK (((estado)::text = ANY ((ARRAY['vigente'::character varying, 'finalizada'::character varying, 'reactivada'::character varying, 'cuenta_eliminada'::character varying])::text[]))),
+    CONSTRAINT suspensiones_estado_check CHECK (((estado)::text = ANY ((ARRAY['vigente'::character varying, 'finalizada'::character varying, 'levantada'::character varying, 'reactivada'::character varying, 'cuenta_eliminada'::character varying])::text[]))),
     CONSTRAINT suspensiones_tipo_check CHECK (((tipo)::text = ANY ((ARRAY['voluntaria'::character varying, 'automatica'::character varying, 'sancion'::character varying])::text[])))
 );
 
 
-ALTER TABLE public.suspensiones OWNER TO postgres;
 
 --
 -- TOC entry 273 (class 1259 OID 43712)
@@ -901,7 +875,6 @@ CREATE TABLE public.trabajador_categorias (
 );
 
 
-ALTER TABLE public.trabajador_categorias OWNER TO postgres;
 
 --
 -- TOC entry 233 (class 1259 OID 43172)
@@ -914,7 +887,6 @@ CREATE TABLE public.trabajador_zonas (
 );
 
 
-ALTER TABLE public.trabajador_zonas OWNER TO postgres;
 
 --
 -- TOC entry 247 (class 1259 OID 43385)
@@ -931,7 +903,6 @@ CREATE TABLE public.trabajo_historial_estados (
 );
 
 
-ALTER TABLE public.trabajo_historial_estados OWNER TO postgres;
 
 --
 -- TOC entry 246 (class 1259 OID 43384)
@@ -959,6 +930,8 @@ CREATE TABLE public.trabajos (
     id_solicitud integer NOT NULL,
     id_cliente integer NOT NULL,
     id_trabajador integer NOT NULL,
+    precio_base numeric(10,2) NOT NULL,
+    recargo_urgencia numeric(10,2) DEFAULT 0 NOT NULL,
     precio_final numeric(10,2) NOT NULL,
     metodo_pago character varying(20) DEFAULT 'plataforma'::character varying NOT NULL,
     fecha_inicio_prog timestamp without time zone,
@@ -969,11 +942,12 @@ CREATE TABLE public.trabajos (
     CONSTRAINT trabajos_check CHECK (((fecha_fin_prog IS NULL) OR (fecha_fin_prog > fecha_inicio_prog))),
     CONSTRAINT trabajos_estado_check CHECK (((estado)::text = ANY ((ARRAY['pendiente_anticipo'::character varying, 'programado'::character varying, 'en_camino'::character varying, 'en_proceso'::character varying, 'terminado'::character varying, 'cancelado'::character varying, 'en_reclamo'::character varying])::text[]))),
     CONSTRAINT trabajos_metodo_pago_check CHECK (((metodo_pago)::text = ANY ((ARRAY['plataforma'::character varying, 'qr'::character varying, 'efectivo'::character varying])::text[]))),
+    CONSTRAINT trabajos_precio_base_check CHECK ((precio_base > (0)::numeric)),
+    CONSTRAINT trabajos_recargo_urgencia_check CHECK ((recargo_urgencia >= (0)::numeric)),
     CONSTRAINT trabajos_precio_final_check CHECK ((precio_final > (0)::numeric))
 );
 
 
-ALTER TABLE public.trabajos OWNER TO postgres;
 
 --
 -- TOC entry 244 (class 1259 OID 43335)
@@ -1002,7 +976,6 @@ CREATE TABLE public.usuario_roles (
 );
 
 
-ALTER TABLE public.usuario_roles OWNER TO postgres;
 
 --
 -- TOC entry 223 (class 1259 OID 43022)
@@ -1022,7 +995,6 @@ CREATE TABLE public.usuarios (
 );
 
 
-ALTER TABLE public.usuarios OWNER TO postgres;
 
 --
 -- TOC entry 222 (class 1259 OID 43021)
@@ -1057,7 +1029,6 @@ CREATE TABLE public.visitas_previas (
 );
 
 
-ALTER TABLE public.visitas_previas OWNER TO postgres;
 
 --
 -- TOC entry 248 (class 1259 OID 43405)
@@ -1103,7 +1074,6 @@ CREATE TABLE public.zonas (
 );
 
 
-ALTER TABLE public.zonas OWNER TO postgres;
 
 --
 -- TOC entry 227 (class 1259 OID 43091)
@@ -1134,8 +1104,6 @@ ALTER TABLE ONLY public.datos_bancarios ALTER COLUMN id_dato SET DEFAULT nextval
 -- Data for Name: bitacora_auditoria; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.bitacora_auditoria (id_bitacora, id_usuario, accion, entidad, id_entidad, detalle, fecha) FROM stdin;
-\.
 
 
 --
@@ -1144,8 +1112,6 @@ COPY public.bitacora_auditoria (id_bitacora, id_usuario, accion, entidad, id_ent
 -- Data for Name: calificaciones; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.calificaciones (id_calificacion, id_trabajo, id_cliente, id_trabajador, puntaje, comentario, respuesta_trabajador, fecha) FROM stdin;
-\.
 
 
 --
@@ -1154,8 +1120,6 @@ COPY public.calificaciones (id_calificacion, id_trabajo, id_cliente, id_trabajad
 -- Data for Name: calificaciones_historial; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.calificaciones_historial (id_historial, id_calificacion, puntaje_anterior, puntaje_nuevo, fecha_cambio) FROM stdin;
-\.
 
 
 --
@@ -1164,8 +1128,6 @@ COPY public.calificaciones_historial (id_historial, id_calificacion, puntaje_ant
 -- Data for Name: calificaciones_internas_cliente; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.calificaciones_internas_cliente (id_calificacion_int, id_trabajo, id_trabajador, id_cliente, puntaje, nota, fecha) FROM stdin;
-\.
 
 
 --
@@ -1174,8 +1136,6 @@ COPY public.calificaciones_internas_cliente (id_calificacion_int, id_trabajo, id
 -- Data for Name: cancelaciones; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.cancelaciones (id_cancelacion, id_trabajo, id_usuario, cancelado_por, motivo, estado, fecha_solicitud) FROM stdin;
-\.
 
 
 --
@@ -1184,8 +1144,6 @@ COPY public.cancelaciones (id_cancelacion, id_trabajo, id_usuario, cancelado_por
 -- Data for Name: categorias_servicio; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.categorias_servicio (id_categoria, nombre, activa) FROM stdin;
-\.
 
 
 --
@@ -1194,8 +1152,6 @@ COPY public.categorias_servicio (id_categoria, nombre, activa) FROM stdin;
 -- Data for Name: datos_bancarios; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.datos_bancarios (id_dato, id_usuario, banco, titular, numero_cuenta, ultimos_digitos, fecha_actualizacion) FROM stdin;
-\.
 
 
 --
@@ -1204,8 +1160,6 @@ COPY public.datos_bancarios (id_dato, id_usuario, banco, titular, numero_cuenta,
 -- Data for Name: devoluciones; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.devoluciones (id_devolucion, id_trabajo, id_cliente, id_reclamo, monto, motivo, estado, fecha_solicitud, id_aprobado_por, fecha_aprobacion, motivo_rechazo, id_pago, fecha_procesamiento) FROM stdin;
-\.
 
 
 --
@@ -1214,8 +1168,6 @@ COPY public.devoluciones (id_devolucion, id_trabajo, id_cliente, id_reclamo, mon
 -- Data for Name: disponibilidad_trabajador; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.disponibilidad_trabajador (id_disponibilidad, id_trabajador, dia_semana, hora_inicio, hora_fin, activa, fecha_registro) FROM stdin;
-\.
 
 
 --
@@ -1224,8 +1176,6 @@ COPY public.disponibilidad_trabajador (id_disponibilidad, id_trabajador, dia_sem
 -- Data for Name: documentos_trabajador; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.documentos_trabajador (id_documento, id_trabajador, tipo, ruta_archivo, fecha_subida) FROM stdin;
-\.
 
 
 --
@@ -1234,8 +1184,6 @@ COPY public.documentos_trabajador (id_documento, id_trabajador, tipo, ruta_archi
 -- Data for Name: incidentes_trabajador; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.incidentes_trabajador (id_incidente, id_trabajador, id_trabajo, tipo, anulado, id_supervisor_anula, fecha) FROM stdin;
-\.
 
 
 --
@@ -1244,8 +1192,6 @@ COPY public.incidentes_trabajador (id_incidente, id_trabajador, id_trabajo, tipo
 -- Data for Name: incrementos_precio; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.incrementos_precio (id_incremento, id_trabajo, monto_adicional, justificacion, estado, fecha_solicitud, fecha_respuesta) FROM stdin;
-\.
 
 
 --
@@ -1254,8 +1200,6 @@ COPY public.incrementos_precio (id_incremento, id_trabajo, monto_adicional, just
 -- Data for Name: inspecciones; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.inspecciones (id_inspeccion, id_trabajador, id_supervisor, id_inspector, fecha_programada, estado, resultado, costo_transporte, fecha_registro) FROM stdin;
-\.
 
 
 --
@@ -1264,8 +1208,6 @@ COPY public.inspecciones (id_inspeccion, id_trabajador, id_supervisor, id_inspec
 -- Data for Name: notificaciones; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.notificaciones (id_notificacion, id_usuario, tipo, mensaje, canal, leida, fecha_envio) FROM stdin;
-\.
 
 
 --
@@ -1274,8 +1216,6 @@ COPY public.notificaciones (id_notificacion, id_usuario, tipo, mensaje, canal, l
 -- Data for Name: ofertas; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.ofertas (id_oferta, id_solicitud, id_trabajador, precio_estimado, comentario, requiere_visita, estado, fecha_envio) FROM stdin;
-\.
 
 
 --
@@ -1284,8 +1224,6 @@ COPY public.ofertas (id_oferta, id_solicitud, id_trabajador, precio_estimado, co
 -- Data for Name: pagos; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.pagos (id_pago, id_trabajo, tipo, medio, monto, comision, estado, referencia_pasarela, fecha_pago, fecha_limite) FROM stdin;
-\.
 
 
 --
@@ -1294,17 +1232,6 @@ COPY public.pagos (id_pago, id_trabajo, tipo, medio, monto, comision, estado, re
 -- Data for Name: parametros_sistema; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.parametros_sistema (clave, valor, descripcion, id_modificado_por, fecha_modificacion) FROM stdin;
-comision	5	Comisión de la plataforma sobre el precio final (%)	\N	2026-11-22 09:12:15.617635
-anticipo	25	Anticipo sobre el precio final (%)	\N	2026-11-22 09:12:15.617635
-horas_cancelacion	2	Horas mínimas antes del servicio para que el cliente cancele	\N	2026-11-22 09:12:15.617635
-dias_devolucion	3	Días máximos para devolver el dinero al cliente	\N	2026-11-22 09:12:15.617635
-dias_reclamo	7	Días para reclamar tras el cierre del trabajo	\N	2026-11-22 09:12:15.617635
-dias_vigencia_solicitud	30	Días de vigencia de una solicitud	\N	2026-11-22 09:12:15.617635
-umbral_incidentes	3	Incidentes para suspender automáticamente (2 o 3)	\N	2026-11-22 09:12:15.617635
-atrasos_automaticos	0	1 = registrar atrasos automáticamente (opcional)	\N	2026-11-22 09:12:15.617635
-minutos_tolerancia_atraso	30	Minutos de tolerancia antes de contar un atraso	\N	2026-11-22 09:12:15.617635
-\.
 
 
 --
@@ -1313,8 +1240,6 @@ minutos_tolerancia_atraso	30	Minutos de tolerancia antes de contar un atraso	\N	
 -- Data for Name: perfiles_trabajador; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.perfiles_trabajador (id_usuario, carnet_identidad, descripcion, anios_experiencia, foto_perfil, estado_verificacion, calificacion_promedio, total_calificaciones, id_supervisor_revisor, fecha_decision, motivo_rechazo, fecha_creacion) FROM stdin;
-\.
 
 
 --
@@ -1323,8 +1248,6 @@ COPY public.perfiles_trabajador (id_usuario, carnet_identidad, descripcion, anio
 -- Data for Name: reclamo_evidencias; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.reclamo_evidencias (id_evidencia, id_reclamo, ruta_archivo) FROM stdin;
-\.
 
 
 --
@@ -1333,8 +1256,6 @@ COPY public.reclamo_evidencias (id_evidencia, id_reclamo, ruta_archivo) FROM std
 -- Data for Name: reclamos; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.reclamos (id_reclamo, id_trabajo, id_cliente, id_supervisor, descripcion, estado, resolucion, escalado_super, fecha_reclamo, fecha_resolucion) FROM stdin;
-\.
 
 
 --
@@ -1343,13 +1264,6 @@ COPY public.reclamos (id_reclamo, id_trabajo, id_cliente, id_supervisor, descrip
 -- Data for Name: roles; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.roles (id_rol, nombre, descripcion) FROM stdin;
-1	super_supervisor	Administración total y parámetros
-2	trabajador	Ofrece servicios
-3	cliente	Solicita servicios
-4	inspector	Realiza visitas de verificación
-5	supervisor	Revisa trabajadores, atiende reclamos y gestiona zonas
-\.
 
 
 --
@@ -1358,8 +1272,6 @@ COPY public.roles (id_rol, nombre, descripcion) FROM stdin;
 -- Data for Name: solicitud_fotos; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.solicitud_fotos (id_foto, id_solicitud, ruta_archivo) FROM stdin;
-\.
 
 
 --
@@ -1368,8 +1280,6 @@ COPY public.solicitud_fotos (id_foto, id_solicitud, ruta_archivo) FROM stdin;
 -- Data for Name: solicitudes_finalizacion; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.solicitudes_finalizacion (id_finalizacion, id_trabajo, estado, motivo_rechazo, fecha_solicitud, fecha_respuesta) FROM stdin;
-\.
 
 
 --
@@ -1378,8 +1288,6 @@ COPY public.solicitudes_finalizacion (id_finalizacion, id_trabajo, estado, motiv
 -- Data for Name: solicitudes_servicio; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.solicitudes_servicio (id_solicitud, id_cliente, id_categoria, id_zona, descripcion, direccion_exacta, fecha_deseada, presupuesto_aproximado, estado, fecha_publicacion, fecha_vencimiento) FROM stdin;
-\.
 
 
 --
@@ -1388,8 +1296,6 @@ COPY public.solicitudes_servicio (id_solicitud, id_cliente, id_categoria, id_zon
 -- Data for Name: suspensiones; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.suspensiones (id_suspension, id_usuario, tipo, motivo, dias_duracion, fecha_inicio, fecha_fin, estado, id_reclamo, id_supervisor) FROM stdin;
-\.
 
 
 --
@@ -1398,8 +1304,6 @@ COPY public.suspensiones (id_suspension, id_usuario, tipo, motivo, dias_duracion
 -- Data for Name: trabajador_categorias; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.trabajador_categorias (id_trabajador, id_categoria, precio_estimado) FROM stdin;
-\.
 
 
 --
@@ -1408,8 +1312,6 @@ COPY public.trabajador_categorias (id_trabajador, id_categoria, precio_estimado)
 -- Data for Name: trabajador_zonas; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.trabajador_zonas (id_trabajador, id_zona) FROM stdin;
-\.
 
 
 --
@@ -1418,8 +1320,6 @@ COPY public.trabajador_zonas (id_trabajador, id_zona) FROM stdin;
 -- Data for Name: trabajo_historial_estados; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.trabajo_historial_estados (id_historial, id_trabajo, estado_anterior, estado_nuevo, id_usuario, fecha_cambio) FROM stdin;
-\.
 
 
 --
@@ -1428,8 +1328,6 @@ COPY public.trabajo_historial_estados (id_historial, id_trabajo, estado_anterior
 -- Data for Name: trabajos; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.trabajos (id_trabajo, id_oferta, id_solicitud, id_cliente, id_trabajador, precio_final, metodo_pago, fecha_inicio_prog, fecha_fin_prog, estado, fecha_creacion, fecha_cierre) FROM stdin;
-\.
 
 
 --
@@ -1438,8 +1336,6 @@ COPY public.trabajos (id_trabajo, id_oferta, id_solicitud, id_cliente, id_trabaj
 -- Data for Name: usuario_roles; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.usuario_roles (id_usuario, id_rol, fecha_alta) FROM stdin;
-\.
 
 
 --
@@ -1448,9 +1344,6 @@ COPY public.usuario_roles (id_usuario, id_rol, fecha_alta) FROM stdin;
 -- Data for Name: usuarios; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.usuarios (id_usuario, nombres, apellidos, correo, contrasena_hash, telefono, estado, fecha_registro) FROM stdin;
-1	Carlos	Prueba	carlos.prueba01@example.com	$2b$10$KCvKyFhtwQLp45LCy4icneFYEI8tAfcqaaD1l7k.imksmOfIqnFWC	76543210	activa	2026-11-16 18:23:04.031781
-\.
 
 
 --
@@ -1459,8 +1352,6 @@ COPY public.usuarios (id_usuario, nombres, apellidos, correo, contrasena_hash, t
 -- Data for Name: visitas_previas; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.visitas_previas (id_visita, id_oferta, fecha_propuesta, aceptada_cliente, resultado, precio_definitivo, estado) FROM stdin;
-\.
 
 
 --
@@ -1469,8 +1360,6 @@ COPY public.visitas_previas (id_visita, id_oferta, fecha_propuesta, aceptada_cli
 -- Data for Name: zonas; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.zonas (id_zona, nombre, activa) FROM stdin;
-\.
 
 
 --
@@ -1479,7 +1368,6 @@ COPY public.zonas (id_zona, nombre, activa) FROM stdin;
 -- Name: bitacora_auditoria_id_bitacora_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.bitacora_auditoria_id_bitacora_seq', 1, false);
 
 
 --
@@ -1488,7 +1376,6 @@ SELECT pg_catalog.setval('public.bitacora_auditoria_id_bitacora_seq', 1, false);
 -- Name: calificaciones_historial_id_historial_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.calificaciones_historial_id_historial_seq', 1, false);
 
 
 --
@@ -1497,7 +1384,6 @@ SELECT pg_catalog.setval('public.calificaciones_historial_id_historial_seq', 1, 
 -- Name: calificaciones_id_calificacion_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.calificaciones_id_calificacion_seq', 1, false);
 
 
 --
@@ -1506,7 +1392,6 @@ SELECT pg_catalog.setval('public.calificaciones_id_calificacion_seq', 1, false);
 -- Name: calificaciones_internas_cliente_id_calificacion_int_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.calificaciones_internas_cliente_id_calificacion_int_seq', 1, false);
 
 
 --
@@ -1515,7 +1400,6 @@ SELECT pg_catalog.setval('public.calificaciones_internas_cliente_id_calificacion
 -- Name: cancelaciones_id_cancelacion_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.cancelaciones_id_cancelacion_seq', 1, false);
 
 
 --
@@ -1524,7 +1408,6 @@ SELECT pg_catalog.setval('public.cancelaciones_id_cancelacion_seq', 1, false);
 -- Name: categorias_servicio_id_categoria_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.categorias_servicio_id_categoria_seq', 1, false);
 
 
 --
@@ -1533,7 +1416,6 @@ SELECT pg_catalog.setval('public.categorias_servicio_id_categoria_seq', 1, false
 -- Name: datos_bancarios_id_dato_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.datos_bancarios_id_dato_seq', 1, false);
 
 
 --
@@ -1542,7 +1424,6 @@ SELECT pg_catalog.setval('public.datos_bancarios_id_dato_seq', 1, false);
 -- Name: devoluciones_id_devolucion_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.devoluciones_id_devolucion_seq', 1, false);
 
 
 --
@@ -1551,7 +1432,6 @@ SELECT pg_catalog.setval('public.devoluciones_id_devolucion_seq', 1, false);
 -- Name: disponibilidad_trabajador_id_disponibilidad_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.disponibilidad_trabajador_id_disponibilidad_seq', 1, false);
 
 
 --
@@ -1560,7 +1440,6 @@ SELECT pg_catalog.setval('public.disponibilidad_trabajador_id_disponibilidad_seq
 -- Name: documentos_trabajador_id_documento_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.documentos_trabajador_id_documento_seq', 1, false);
 
 
 --
@@ -1569,7 +1448,6 @@ SELECT pg_catalog.setval('public.documentos_trabajador_id_documento_seq', 1, fal
 -- Name: incidentes_trabajador_id_incidente_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.incidentes_trabajador_id_incidente_seq', 1, false);
 
 
 --
@@ -1578,7 +1456,6 @@ SELECT pg_catalog.setval('public.incidentes_trabajador_id_incidente_seq', 1, fal
 -- Name: incrementos_precio_id_incremento_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.incrementos_precio_id_incremento_seq', 1, false);
 
 
 --
@@ -1587,7 +1464,6 @@ SELECT pg_catalog.setval('public.incrementos_precio_id_incremento_seq', 1, false
 -- Name: inspecciones_id_inspeccion_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.inspecciones_id_inspeccion_seq', 1, false);
 
 
 --
@@ -1596,7 +1472,6 @@ SELECT pg_catalog.setval('public.inspecciones_id_inspeccion_seq', 1, false);
 -- Name: notificaciones_id_notificacion_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.notificaciones_id_notificacion_seq', 1, false);
 
 
 --
@@ -1605,7 +1480,6 @@ SELECT pg_catalog.setval('public.notificaciones_id_notificacion_seq', 1, false);
 -- Name: ofertas_id_oferta_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.ofertas_id_oferta_seq', 1, false);
 
 
 --
@@ -1614,7 +1488,6 @@ SELECT pg_catalog.setval('public.ofertas_id_oferta_seq', 1, false);
 -- Name: pagos_id_pago_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.pagos_id_pago_seq', 1, false);
 
 
 --
@@ -1623,7 +1496,6 @@ SELECT pg_catalog.setval('public.pagos_id_pago_seq', 1, false);
 -- Name: reclamo_evidencias_id_evidencia_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.reclamo_evidencias_id_evidencia_seq', 1, false);
 
 
 --
@@ -1632,7 +1504,6 @@ SELECT pg_catalog.setval('public.reclamo_evidencias_id_evidencia_seq', 1, false)
 -- Name: reclamos_id_reclamo_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.reclamos_id_reclamo_seq', 1, false);
 
 
 --
@@ -1641,7 +1512,6 @@ SELECT pg_catalog.setval('public.reclamos_id_reclamo_seq', 1, false);
 -- Name: roles_id_rol_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.roles_id_rol_seq', 5, true);
 
 
 --
@@ -1650,7 +1520,6 @@ SELECT pg_catalog.setval('public.roles_id_rol_seq', 5, true);
 -- Name: solicitud_fotos_id_foto_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.solicitud_fotos_id_foto_seq', 1, false);
 
 
 --
@@ -1659,7 +1528,6 @@ SELECT pg_catalog.setval('public.solicitud_fotos_id_foto_seq', 1, false);
 -- Name: solicitudes_finalizacion_id_finalizacion_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.solicitudes_finalizacion_id_finalizacion_seq', 1, false);
 
 
 --
@@ -1668,7 +1536,6 @@ SELECT pg_catalog.setval('public.solicitudes_finalizacion_id_finalizacion_seq', 
 -- Name: solicitudes_servicio_id_solicitud_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.solicitudes_servicio_id_solicitud_seq', 1, false);
 
 
 --
@@ -1677,7 +1544,6 @@ SELECT pg_catalog.setval('public.solicitudes_servicio_id_solicitud_seq', 1, fals
 -- Name: suspensiones_id_suspension_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.suspensiones_id_suspension_seq', 1, false);
 
 
 --
@@ -1686,7 +1552,6 @@ SELECT pg_catalog.setval('public.suspensiones_id_suspension_seq', 1, false);
 -- Name: trabajo_historial_estados_id_historial_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.trabajo_historial_estados_id_historial_seq', 1, false);
 
 
 --
@@ -1695,7 +1560,6 @@ SELECT pg_catalog.setval('public.trabajo_historial_estados_id_historial_seq', 1,
 -- Name: trabajos_id_trabajo_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.trabajos_id_trabajo_seq', 1, false);
 
 
 --
@@ -1704,7 +1568,6 @@ SELECT pg_catalog.setval('public.trabajos_id_trabajo_seq', 1, false);
 -- Name: usuarios_id_usuario_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.usuarios_id_usuario_seq', 1, true);
 
 
 --
@@ -1713,7 +1576,6 @@ SELECT pg_catalog.setval('public.usuarios_id_usuario_seq', 1, true);
 -- Name: visitas_previas_id_visita_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.visitas_previas_id_visita_seq', 1, false);
 
 
 --
@@ -1722,7 +1584,6 @@ SELECT pg_catalog.setval('public.visitas_previas_id_visita_seq', 1, false);
 -- Name: zonas_id_zona_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('public.zonas_id_zona_seq', 1, false);
 
 
 --
@@ -2664,5 +2525,304 @@ ALTER TABLE ONLY public.visitas_previas
 -- PostgreSQL database dump complete
 --
 
-\unrestrict hIUCO29XOZ7JrNn0NWKeJTC67zra6kayMf23bet18yAD5qLejQkteds1F2WZZpU
+
+
+
+-- Extensión necesaria para generar hashes bcrypt compatibles en las cuentas demo.
+CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;
+
+-- ==============================================================
+-- DATOS DE PRUEBA
+-- Cuentas demo: todas usan la contraseña Demo2026!
+-- Hash bcrypt compatible con el login del backend (pgcrypto).
+-- ==============================================================
+
+CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;
+SET search_path TO public;
+
+BEGIN;
+
+INSERT INTO roles (nombre, descripcion)
+SELECT x.nombre, x.descripcion
+FROM (VALUES
+  ('cliente', 'Cuenta demo de cliente'),
+  ('trabajador', 'Cuenta demo de trabajador'),
+  ('inspector', 'Cuenta demo de inspector'),
+  ('supervisor', 'Cuenta demo de supervisor'),
+  ('super_supervisor', 'Cuenta demo de super supervisor')
+) AS x(nombre, descripcion)
+WHERE NOT EXISTS (SELECT 1 FROM roles r WHERE r.nombre = x.nombre);
+
+INSERT INTO categorias_servicio (nombre, activa)
+SELECT x.nombre, true
+FROM (VALUES ('Plomería'), ('Electricidad'), ('Carpintería'), ('Pintura')) AS x(nombre)
+WHERE NOT EXISTS (SELECT 1 FROM categorias_servicio c WHERE c.nombre = x.nombre);
+
+INSERT INTO zonas (nombre, activa)
+SELECT x.nombre, true
+FROM (VALUES ('Centro'), ('Norte'), ('Sur'), ('Este')) AS x(nombre)
+WHERE NOT EXISTS (SELECT 1 FROM zonas z WHERE z.nombre = x.nombre);
+
+INSERT INTO parametros_sistema (clave, valor, descripcion)
+SELECT x.clave, x.valor, x.descripcion
+FROM (VALUES
+  ('comision', '5', 'Comisión de la plataforma sobre el precio final (%)'),
+  ('anticipo', '25', 'Anticipo sobre el precio final (%)'),
+  ('horas_cancelacion', '2', 'Horas mínimas antes del servicio para que el cliente cancele'),
+  ('dias_devolucion', '3', 'Días máximos para devolver el dinero al cliente'),
+  ('dias_reclamo', '7', 'Días para reclamar tras el cierre del trabajo'),
+  ('dias_vigencia_solicitud', '30', 'Días de vigencia de una solicitud'),
+  ('umbral_incidentes', '3', 'Incidentes para suspender automáticamente'),
+  ('atrasos_automaticos', '0', '1 = registrar atrasos automáticamente'),
+  ('minutos_tolerancia_atraso', '30', 'Minutos de tolerancia antes de contar un atraso')
+) AS x(clave, valor, descripcion)
+WHERE NOT EXISTS (SELECT 1 FROM parametros_sistema p WHERE p.clave = x.clave);
+
+-- Insertar las cuentas si aún no existen; actualizar su clave demo si ya existen.
+INSERT INTO usuarios (nombres, apellidos, correo, contrasena_hash, telefono, estado)
+SELECT x.nombres, x.apellidos, x.correo, public.crypt('Demo2026!', public.gen_salt('bf', 10)), x.telefono, 'activa'
+FROM (VALUES
+  ('Clara', 'Cliente Demo', 'demo.cliente@arreglalo.test', '70000001'),
+  ('Tomás', 'Trabajador Demo', 'demo.trabajador@arreglalo.test', '70000002'),
+  ('Iris', 'Inspectora Demo', 'demo.inspector@arreglalo.test', '70000003'),
+  ('Sofía', 'Supervisora Demo', 'demo.supervisor@arreglalo.test', '70000004'),
+  ('Samuel', 'Super Supervisor Demo', 'demo.supervisor2@arreglalo.test', '70000005')
+) AS x(nombres, apellidos, correo, telefono)
+WHERE NOT EXISTS (SELECT 1 FROM usuarios u WHERE u.correo = x.correo);
+
+UPDATE usuarios
+SET contrasena_hash = public.crypt('Demo2026!', public.gen_salt('bf', 10)),
+    estado = 'activa'
+WHERE correo IN (
+  'demo.cliente@arreglalo.test',
+  'demo.trabajador@arreglalo.test',
+  'demo.inspector@arreglalo.test',
+  'demo.supervisor@arreglalo.test',
+  'demo.supervisor2@arreglalo.test'
+);
+
+DO $seed$
+DECLARE
+  v_cliente integer;
+  v_trabajador integer;
+  v_inspector integer;
+  v_supervisor integer;
+  v_super_supervisor integer;
+  v_categoria integer;
+  v_categoria_electricidad integer;
+  v_zona integer;
+  v_zona_norte integer;
+  v_sol_abierta integer;
+  v_sol_reclamo integer;
+  v_sol_historial integer;
+  v_oferta_abierta integer;
+  v_oferta_reclamo integer;
+  v_oferta_historial integer;
+  v_trabajo_reclamo integer;
+  v_trabajo_historial integer;
+  v_reclamo_abierto integer;
+  v_reclamo_cerrado integer;
+BEGIN
+  SELECT id_usuario INTO STRICT v_cliente FROM usuarios WHERE correo = 'demo.cliente@arreglalo.test';
+  SELECT id_usuario INTO STRICT v_trabajador FROM usuarios WHERE correo = 'demo.trabajador@arreglalo.test';
+  SELECT id_usuario INTO STRICT v_inspector FROM usuarios WHERE correo = 'demo.inspector@arreglalo.test';
+  SELECT id_usuario INTO STRICT v_supervisor FROM usuarios WHERE correo = 'demo.supervisor@arreglalo.test';
+  SELECT id_usuario INTO STRICT v_super_supervisor FROM usuarios WHERE correo = 'demo.supervisor2@arreglalo.test';
+
+  INSERT INTO usuario_roles (id_usuario, id_rol)
+  SELECT u.id_usuario, r.id_rol
+  FROM (VALUES
+    ('demo.cliente@arreglalo.test', 'cliente'),
+    ('demo.trabajador@arreglalo.test', 'trabajador'),
+    ('demo.inspector@arreglalo.test', 'inspector'),
+    ('demo.supervisor@arreglalo.test', 'supervisor'),
+    ('demo.supervisor2@arreglalo.test', 'super_supervisor')
+  ) AS x(correo, rol)
+  JOIN usuarios u ON u.correo = x.correo
+  JOIN roles r ON r.nombre = x.rol
+  WHERE NOT EXISTS (
+    SELECT 1 FROM usuario_roles ur
+    WHERE ur.id_usuario = u.id_usuario AND ur.id_rol = r.id_rol
+  );
+
+  SELECT id_categoria INTO STRICT v_categoria FROM categorias_servicio WHERE nombre = 'Plomería';
+  SELECT id_categoria INTO STRICT v_categoria_electricidad FROM categorias_servicio WHERE nombre = 'Electricidad';
+  SELECT id_zona INTO STRICT v_zona FROM zonas WHERE nombre = 'Centro';
+  SELECT id_zona INTO STRICT v_zona_norte FROM zonas WHERE nombre = 'Norte';
+
+  -- Perfil aprobado con una categoría, dos zonas y disponibilidad.
+  INSERT INTO perfiles_trabajador
+    (id_usuario, carnet_identidad, descripcion, anios_experiencia, estado_verificacion,
+     calificacion_promedio, total_calificaciones, id_supervisor_revisor, fecha_decision)
+  SELECT v_trabajador, 'DEMO-TRAB-001',
+         'Técnico demo para probar solicitudes, ofertas, trabajos y reclamos.',
+         5, 'aprobado', 4.50, 1, v_supervisor, CURRENT_TIMESTAMP
+  WHERE NOT EXISTS (SELECT 1 FROM perfiles_trabajador p WHERE p.id_usuario = v_trabajador);
+
+  INSERT INTO datos_bancarios (id_usuario, banco, titular, numero_cuenta, ultimos_digitos)
+  SELECT v_trabajador, 'Banco Demo', 'Tomás Trabajador Demo', '000000001234', '1234'
+  WHERE NOT EXISTS (SELECT 1 FROM datos_bancarios d WHERE d.id_usuario = v_trabajador);
+
+  INSERT INTO trabajador_categorias (id_trabajador, id_categoria, precio_estimado)
+  SELECT v_trabajador, v_categoria, 250
+  WHERE NOT EXISTS (SELECT 1 FROM trabajador_categorias tc WHERE tc.id_trabajador = v_trabajador AND tc.id_categoria = v_categoria);
+
+  INSERT INTO trabajador_categorias (id_trabajador, id_categoria, precio_estimado)
+  SELECT v_trabajador, v_categoria_electricidad, 180
+  WHERE NOT EXISTS (SELECT 1 FROM trabajador_categorias tc WHERE tc.id_trabajador = v_trabajador AND tc.id_categoria = v_categoria_electricidad);
+
+  INSERT INTO trabajador_zonas (id_trabajador, id_zona)
+  SELECT v_trabajador, v_zona
+  WHERE NOT EXISTS (SELECT 1 FROM trabajador_zonas tz WHERE tz.id_trabajador = v_trabajador AND tz.id_zona = v_zona);
+
+  INSERT INTO trabajador_zonas (id_trabajador, id_zona)
+  SELECT v_trabajador, v_zona_norte
+  WHERE NOT EXISTS (SELECT 1 FROM trabajador_zonas tz WHERE tz.id_trabajador = v_trabajador AND tz.id_zona = v_zona_norte);
+
+  INSERT INTO disponibilidad_trabajador
+    (id_trabajador, dia_semana, hora_inicio, hora_fin, activa)
+  SELECT v_trabajador, 6, TIME '09:00', TIME '17:00', true
+  WHERE NOT EXISTS (
+    SELECT 1 FROM disponibilidad_trabajador d
+    WHERE d.id_trabajador = v_trabajador AND d.dia_semana = 6
+      AND d.hora_inicio = TIME '09:00' AND d.hora_fin = TIME '17:00'
+  );
+
+  -- Caso 1: solicitud abierta con una oferta pendiente.
+  INSERT INTO solicitudes_servicio
+    (id_cliente, id_categoria, id_zona, descripcion, es_urgente, motivo_urgencia,
+     direccion_exacta, fecha_deseada, presupuesto_aproximado, estado, fecha_vencimiento)
+  SELECT v_cliente, v_categoria, v_zona,
+         'DEMO ABIERTA: reparar una fuga bajo el lavamanos.',
+         false, NULL, 'Av. Demo 123, zona Centro',
+         CURRENT_TIMESTAMP + INTERVAL '3 days', 300, 'abierta',
+         CURRENT_TIMESTAMP + INTERVAL '30 days'
+  WHERE NOT EXISTS (
+    SELECT 1 FROM solicitudes_servicio s
+    WHERE s.id_cliente = v_cliente AND s.descripcion = 'DEMO ABIERTA: reparar una fuga bajo el lavamanos.'
+  );
+  SELECT id_solicitud INTO STRICT v_sol_abierta FROM solicitudes_servicio
+  WHERE id_cliente = v_cliente AND descripcion = 'DEMO ABIERTA: reparar una fuga bajo el lavamanos.';
+
+  INSERT INTO ofertas (id_solicitud, id_trabajador, precio_estimado, comentario, estado)
+  SELECT v_sol_abierta, v_trabajador, 250, 'Oferta de prueba; sin visita previa.', 'pendiente'
+  WHERE NOT EXISTS (SELECT 1 FROM ofertas o WHERE o.id_solicitud = v_sol_abierta AND o.id_trabajador = v_trabajador);
+  SELECT id_oferta INTO STRICT v_oferta_abierta FROM ofertas
+  WHERE id_solicitud = v_sol_abierta AND id_trabajador = v_trabajador;
+
+  -- Caso 2: trabajo con reclamo en revisión para probar la vista del supervisor.
+  INSERT INTO solicitudes_servicio
+    (id_cliente, id_categoria, id_zona, descripcion, es_urgente, motivo_urgencia,
+     direccion_exacta, fecha_deseada, presupuesto_aproximado, estado, fecha_vencimiento)
+  SELECT v_cliente, v_categoria, v_zona,
+         'DEMO RECLAMO: revisar cronología y respuesta del caso.',
+         false, NULL, 'Av. Demo 123, zona Centro',
+         CURRENT_TIMESTAMP - INTERVAL '8 days', 250, 'contratada',
+         CURRENT_TIMESTAMP + INTERVAL '22 days'
+  WHERE NOT EXISTS (SELECT 1 FROM solicitudes_servicio s WHERE s.id_cliente = v_cliente AND s.descripcion = 'DEMO RECLAMO: revisar cronología y respuesta del caso.');
+  SELECT id_solicitud INTO STRICT v_sol_reclamo FROM solicitudes_servicio
+  WHERE id_cliente = v_cliente AND descripcion = 'DEMO RECLAMO: revisar cronología y respuesta del caso.';
+
+  INSERT INTO ofertas (id_solicitud, id_trabajador, precio_estimado, comentario, estado, fecha_envio)
+  SELECT v_sol_reclamo, v_trabajador, 250, 'Oferta aceptada de demostración.', 'aceptada', CURRENT_TIMESTAMP - INTERVAL '8 days'
+  WHERE NOT EXISTS (SELECT 1 FROM ofertas o WHERE o.id_solicitud = v_sol_reclamo AND o.id_trabajador = v_trabajador);
+  SELECT id_oferta INTO STRICT v_oferta_reclamo FROM ofertas
+  WHERE id_solicitud = v_sol_reclamo AND id_trabajador = v_trabajador;
+
+  INSERT INTO trabajos
+    (id_oferta, id_solicitud, id_cliente, id_trabajador, precio_base, recargo_urgencia,
+     precio_final, metodo_pago, fecha_inicio_prog, fecha_fin_prog, estado, fecha_cierre)
+  SELECT v_oferta_reclamo, v_sol_reclamo, v_cliente, v_trabajador, 250, 0, 250,
+         'plataforma', CURRENT_TIMESTAMP - INTERVAL '7 days',
+         CURRENT_TIMESTAMP - INTERVAL '6 days', 'en_reclamo', CURRENT_TIMESTAMP - INTERVAL '5 days'
+  WHERE NOT EXISTS (SELECT 1 FROM trabajos t WHERE t.id_oferta = v_oferta_reclamo);
+  SELECT id_trabajo INTO STRICT v_trabajo_reclamo FROM trabajos WHERE id_oferta = v_oferta_reclamo;
+
+  INSERT INTO reclamos
+    (id_trabajo, id_cliente, id_supervisor, descripcion, estado, fecha_reclamo)
+  SELECT v_trabajo_reclamo, v_cliente, v_supervisor,
+         'DEMO: el arreglo presentó una filtración después de finalizar el trabajo.',
+         'en_revision', CURRENT_TIMESTAMP - INTERVAL '4 days'
+  WHERE NOT EXISTS (SELECT 1 FROM reclamos r WHERE r.id_trabajo = v_trabajo_reclamo);
+  SELECT id_reclamo INTO STRICT v_reclamo_abierto FROM reclamos WHERE id_trabajo = v_trabajo_reclamo;
+
+  INSERT INTO pagos (id_trabajo, tipo, medio, monto, comision, estado, fecha_pago)
+  SELECT v_trabajo_reclamo, 'anticipo', 'plataforma', 62.50, 0, 'confirmado', CURRENT_TIMESTAMP - INTERVAL '7 days'
+  WHERE NOT EXISTS (SELECT 1 FROM pagos p WHERE p.id_trabajo = v_trabajo_reclamo AND p.tipo = 'anticipo');
+
+  -- Caso 3: trabajo terminado con reclamo resuelto, para el historial de cerrados.
+  INSERT INTO solicitudes_servicio
+    (id_cliente, id_categoria, id_zona, descripcion, es_urgente, motivo_urgencia,
+     direccion_exacta, fecha_deseada, presupuesto_aproximado, estado, fecha_vencimiento)
+  SELECT v_cliente, v_categoria_electricidad, v_zona_norte,
+         'DEMO HISTORIAL: mantenimiento eléctrico con reclamo cerrado.',
+         false, NULL, 'Calle Demo 456, zona Norte',
+         CURRENT_TIMESTAMP - INTERVAL '20 days', 180, 'contratada',
+         CURRENT_TIMESTAMP + INTERVAL '10 days'
+  WHERE NOT EXISTS (SELECT 1 FROM solicitudes_servicio s WHERE s.id_cliente = v_cliente AND s.descripcion = 'DEMO HISTORIAL: mantenimiento eléctrico con reclamo cerrado.');
+  SELECT id_solicitud INTO STRICT v_sol_historial FROM solicitudes_servicio
+  WHERE id_cliente = v_cliente AND descripcion = 'DEMO HISTORIAL: mantenimiento eléctrico con reclamo cerrado.';
+
+  INSERT INTO ofertas (id_solicitud, id_trabajador, precio_estimado, comentario, estado, fecha_envio)
+  SELECT v_sol_historial, v_trabajador, 180, 'Oferta aceptada de demostración.', 'aceptada', CURRENT_TIMESTAMP - INTERVAL '20 days'
+  WHERE NOT EXISTS (SELECT 1 FROM ofertas o WHERE o.id_solicitud = v_sol_historial AND o.id_trabajador = v_trabajador);
+  SELECT id_oferta INTO STRICT v_oferta_historial FROM ofertas
+  WHERE id_solicitud = v_sol_historial AND id_trabajador = v_trabajador;
+
+  INSERT INTO trabajos
+    (id_oferta, id_solicitud, id_cliente, id_trabajador, precio_base, recargo_urgencia,
+     precio_final, metodo_pago, fecha_inicio_prog, fecha_fin_prog, estado, fecha_cierre)
+  SELECT v_oferta_historial, v_sol_historial, v_cliente, v_trabajador, 180, 0, 180,
+         'plataforma', CURRENT_TIMESTAMP - INTERVAL '19 days',
+         CURRENT_TIMESTAMP - INTERVAL '18 days', 'terminado', CURRENT_TIMESTAMP - INTERVAL '18 days'
+  WHERE NOT EXISTS (SELECT 1 FROM trabajos t WHERE t.id_oferta = v_oferta_historial);
+  SELECT id_trabajo INTO STRICT v_trabajo_historial FROM trabajos WHERE id_oferta = v_oferta_historial;
+
+  INSERT INTO reclamos
+    (id_trabajo, id_cliente, id_supervisor, descripcion, estado, resolucion,
+     escalado_super, fecha_reclamo, fecha_resolucion)
+  SELECT v_trabajo_historial, v_cliente, v_supervisor,
+         'DEMO HISTORIAL: reclamo cerrado para probar el filtro de estado.',
+         'resuelto', 'Se verificó la reparación y el caso quedó resuelto.',
+         false, CURRENT_TIMESTAMP - INTERVAL '16 days', CURRENT_TIMESTAMP - INTERVAL '15 days'
+  WHERE NOT EXISTS (SELECT 1 FROM reclamos r WHERE r.id_trabajo = v_trabajo_historial);
+  SELECT id_reclamo INTO STRICT v_reclamo_cerrado FROM reclamos WHERE id_trabajo = v_trabajo_historial;
+
+  INSERT INTO calificaciones (id_trabajo, id_cliente, id_trabajador, puntaje, comentario)
+  SELECT v_trabajo_historial, v_cliente, v_trabajador, 5, 'Buen trabajo de demostración.'
+  WHERE NOT EXISTS (SELECT 1 FROM calificaciones c WHERE c.id_trabajo = v_trabajo_historial);
+
+  INSERT INTO trabajo_historial_estados (id_trabajo, estado_anterior, estado_nuevo, id_usuario, fecha_cambio)
+  SELECT v_trabajo_reclamo, NULL, 'programado', v_cliente, CURRENT_TIMESTAMP - INTERVAL '8 days'
+  WHERE NOT EXISTS (SELECT 1 FROM trabajo_historial_estados h WHERE h.id_trabajo = v_trabajo_reclamo AND h.estado_nuevo = 'programado');
+  INSERT INTO trabajo_historial_estados (id_trabajo, estado_anterior, estado_nuevo, id_usuario, fecha_cambio)
+  SELECT v_trabajo_reclamo, 'programado', 'en_reclamo', v_trabajador, CURRENT_TIMESTAMP - INTERVAL '5 days'
+  WHERE NOT EXISTS (SELECT 1 FROM trabajo_historial_estados h WHERE h.id_trabajo = v_trabajo_reclamo AND h.estado_nuevo = 'en_reclamo');
+  INSERT INTO trabajo_historial_estados (id_trabajo, estado_anterior, estado_nuevo, id_usuario, fecha_cambio)
+  SELECT v_trabajo_historial, NULL, 'terminado', v_trabajador, CURRENT_TIMESTAMP - INTERVAL '18 days'
+  WHERE NOT EXISTS (SELECT 1 FROM trabajo_historial_estados h WHERE h.id_trabajo = v_trabajo_historial AND h.estado_nuevo = 'terminado');
+
+  -- El historial de reclamos filtra por entidad e ID de la entidad.
+  INSERT INTO bitacora_auditoria (id_usuario, accion, entidad, id_entidad, detalle, fecha)
+  SELECT v_cliente, 'reclamo_creado', 'reclamos', v_reclamo_abierto, 'Se creó el reclamo demo y quedó en revisión.', CURRENT_TIMESTAMP - INTERVAL '4 days'
+  WHERE NOT EXISTS (SELECT 1 FROM bitacora_auditoria b WHERE b.accion = 'reclamo_creado' AND b.entidad = 'reclamos' AND b.id_entidad = v_reclamo_abierto);
+
+  INSERT INTO bitacora_auditoria (id_usuario, accion, entidad, id_entidad, detalle, fecha)
+  SELECT v_supervisor, 'reclamo_resuelto', 'reclamos', v_reclamo_cerrado, 'El supervisor cerró el reclamo demo como resuelto.', CURRENT_TIMESTAMP - INTERVAL '15 days'
+  WHERE NOT EXISTS (SELECT 1 FROM bitacora_auditoria b WHERE b.accion = 'reclamo_resuelto' AND b.entidad = 'reclamos' AND b.id_entidad = v_reclamo_cerrado);
+
+  INSERT INTO notificaciones (id_usuario, tipo, mensaje, canal, leida)
+  SELECT v_cliente, 'reclamo', 'Tu reclamo de demostración está en revisión.', 'web', false
+  WHERE NOT EXISTS (SELECT 1 FROM notificaciones n WHERE n.id_usuario = v_cliente AND n.mensaje = 'Tu reclamo de demostración está en revisión.');
+
+  INSERT INTO notificaciones (id_usuario, tipo, mensaje, canal, leida)
+  SELECT v_supervisor, 'reclamo', 'Hay un reclamo de demostración para revisar.', 'web', false
+  WHERE NOT EXISTS (SELECT 1 FROM notificaciones n WHERE n.id_usuario = v_supervisor AND n.mensaje = 'Hay un reclamo de demostración para revisar.');
+END
+$seed$;
+
+COMMIT;
+
+-- Las evidencias se cargan desde la aplicación para que el enlace corresponda
+-- a un archivo que realmente exista en el servidor.
 
