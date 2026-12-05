@@ -105,6 +105,16 @@ subirFotoPerfil(
     return this.trabajadoresService.actualizarDisponibilidad(id, idDisponibilidad, dto);
   }
 
+  @Roles('trabajador')
+  @Get('mi-perfil/rendimiento')
+  miRendimiento(
+    @CurrentUser('id_usuario') id: number,
+    @Query('desde') desde?: string,
+    @Query('hasta') hasta?: string,
+  ) {
+    return this.trabajadoresService.miRendimiento(id, desde, hasta);
+  }
+
   // ================= INSPECCIONES (rutas fijas) =================
 
   @Roles('inspector')
