@@ -154,12 +154,14 @@ export class MiCuenta {
   }
 
   activar(rol: 'cliente' | 'trabajador') {
-    this.activando.set(true);
-    this.error.set(null);
+  this.activando.set(true);
+  this.error.set(null);
     this.api.activarFuncion(rol).subscribe({
       next: (r) => {
-        // El token actual todavía no incluye el rol nuevo: hay que volver a entrar
-        this.avisoFuncion.set(`${r.mensaje} ${r.nota}`);
+        // El backend lee los roles de la base de datos en cada petición, así que el cambio
+        // ya vale: solo hay que actualizar la sesión guardada en el navegador.
+        this.auth.actualizarUsuarioLocal({ roles: r.roles });
+        this.avisoFuncion.set(r.mensaje);
         this.activando.set(false);
       },
       error: (e) => {
