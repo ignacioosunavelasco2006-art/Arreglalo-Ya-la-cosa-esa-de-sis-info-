@@ -121,6 +121,7 @@ async crearSolicitud(idCliente: number, dto: CrearSolicitudDto) {
           direccion_exacta: dto.direccion_exacta.trim(),
           fecha_deseada: fechaDeseada,
           presupuesto_aproximado: dto.presupuesto_aproximado ?? null,
+          id_trabajador_destino: dto.id_trabajador_destino ?? null,
 
           // NUEVOS CAMPOS DE URGENCIA
           es_urgente: dto.es_urgente ?? false,
@@ -165,7 +166,9 @@ async crearSolicitud(idCliente: number, dto: CrearSolicitudDto) {
 }
   // Avisa a los trabajadores aprobados, activos, de esa categoría y zona
   private async notificarTrabajadoresCompatibles(solicitud: SolicitudServicio) {
-    const destinatarios: { id_usuario: number }[] = await this.dataSource.query(
+    const destinatarios: { id_usuario: number }[] = solicitud.id_trabajador_destino
+    ? [{ id_usuario: solicitud.id_trabajador_destino }]
+    : await this.dataSource.query(
       `SELECT p.id_usuario
            FROM perfiles_trabajador p
            JOIN usuarios u ON u.id_usuario = p.id_usuario
@@ -185,6 +188,7 @@ async crearSolicitud(idCliente: number, dto: CrearSolicitudDto) {
           LIMIT 200`,
       [solicitud.id_categoria, solicitud.id_zona, solicitud.id_cliente],
     );
+
     for (const d of destinatarios) {
       await this.sistema.notificar(
         d.id_usuario,

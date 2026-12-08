@@ -824,12 +824,6 @@ ALTER TABLE public.solicitudes_servicio ALTER COLUMN id_solicitud ADD GENERATED 
     CACHE 1
 );
 
-ALTER TABLE ONLY public.solicitudes_servicio
-    ADD CONSTRAINT solicitudes_servicio_trabajador_destino_fkey
-    FOREIGN KEY (id_trabajador_destino)
-    REFERENCES public.perfiles_trabajador(id_usuario);
-
-
 --
 -- TOC entry 274 (class 1259 OID 43713)
 -- Name: suspensiones; Type: TABLE; Schema: public; Owner: postgres
@@ -1905,6 +1899,12 @@ ALTER TABLE ONLY public.solicitudes_servicio
 
 ALTER TABLE ONLY public.solicitudes_servicio
     ADD CONSTRAINT solicitudes_servicio_pkey PRIMARY KEY (id_solicitud);
+
+
+ALTER TABLE ONLY public.solicitudes_servicio
+    ADD CONSTRAINT solicitudes_servicio_trabajador_destino_fkey
+    FOREIGN KEY (id_trabajador_destino)
+    REFERENCES public.perfiles_trabajador(id_usuario);
 
 
 --
