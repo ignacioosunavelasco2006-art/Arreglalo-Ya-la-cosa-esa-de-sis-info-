@@ -209,6 +209,34 @@ export interface PerfilPublico {
   }[];
 }
 
+export interface TrabajadorBusqueda {
+  id_usuario: number;
+  nombres: string;
+  apellidos: string;
+  descripcion: string | null;
+  anios_experiencia: number;
+  foto_perfil: string | null;
+  calificacion_promedio: number;
+  total_calificaciones: number;
+  disponible: boolean;
+  estado_disponibilidad: string;
+  etiqueta: string | null;
+  categorias: {
+    id_categoria: number;
+    nombre: string;
+    precio_estimado: number | null;
+  }[];
+  zonas: {
+    id_zona: number;
+    nombre: string;
+  }[];
+}
+
+export interface ResultadoBusquedaTrabajadores {
+  resultados: TrabajadorBusqueda[];
+  sugerencia?: string;
+}
+
 export interface Parametro {
   clave: string;
   valor: string;

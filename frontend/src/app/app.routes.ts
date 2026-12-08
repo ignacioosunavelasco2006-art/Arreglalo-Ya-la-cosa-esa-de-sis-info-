@@ -98,6 +98,14 @@ export const routes: Routes = [
         ],
       },
 
+      {
+        path: 'trabajadores',
+        canActivate: [rolGuard('cliente')],
+        loadComponent: () =>
+          import('./pages/cliente/explorar-trabajadores')
+            .then((m) => m.ExplorarTrabajadores),
+      },
+
       // ---------- Perfil público de un trabajador (cualquier usuario con sesión) ----------
       {
         path: 'trabajadores/:id',

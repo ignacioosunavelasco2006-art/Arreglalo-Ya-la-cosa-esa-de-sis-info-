@@ -41,6 +41,7 @@ export interface FiltrosBusqueda {
   zona?: number;
   calificacion_min?: number;
   q?: string;
+  disponibles?: boolean;
 }
 
 @Injectable()
@@ -467,6 +468,9 @@ export class TrabajadoresService {
         `EXISTS (SELECT 1 FROM trabajador_zonas tz
                   WHERE tz.id_trabajador = p.id_usuario AND tz.id_zona = $${params.length})`,
       );
+    }
+    if (filtros.disponibles) {
+      cond.push(`u.estado = 'activa'`);
     }
     if (filtros.calificacion_min !== undefined) {
       params.push(filtros.calificacion_min);
