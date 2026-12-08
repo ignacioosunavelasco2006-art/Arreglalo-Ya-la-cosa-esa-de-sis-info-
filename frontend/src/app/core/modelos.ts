@@ -81,7 +81,8 @@ export interface NuevaSolicitud {
   presupuesto_aproximado?: number;
   fotos?: string[]; // rutas devueltas por POST /archivos
   es_urgente?: boolean;
-motivo_urgencia?: string;
+  motivo_urgencia?: string;
+  id_trabajador_destino?: number;
 }
 
 export interface ResumenTrabajador {

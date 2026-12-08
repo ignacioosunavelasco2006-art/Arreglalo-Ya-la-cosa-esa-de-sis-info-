@@ -71,6 +71,36 @@ async crearSolicitud(idCliente: number, dto: CrearSolicitudDto) {
 
   await this.verificarUsuarioActivo(idCliente, 'Cliente no encontrado');
 
+  if (dto.id_trabajador_destino) {
+  const [compatible] = await this.dataSource.query(
+    `SELECT EXISTS (
+        SELECT 1
+          FROM perfiles_trabajador p
+          JOIN usuarios u ON u.id_usuario = p.id_usuario
+        WHERE p.id_usuario = $1
+          AND p.estado_verificacion = 'aprobado'
+          AND u.estado = 'activa'
+          AND EXISTS (
+            SELECT 1 FROM trabajador_categorias tc
+              WHERE tc.id_trabajador = p.id_usuario
+                AND tc.id_categoria = $2
+          )
+          AND EXISTS (
+            SELECT 1 FROM trabajador_zonas tz
+              WHERE tz.id_trabajador = p.id_usuario
+                AND tz.id_zona = $3
+          )
+      ) AS valido`,
+    [dto.id_trabajador_destino, dto.id_categoria, dto.id_zona],
+  );
+
+  if (!compatible?.valido) {
+    throw new BadRequestException(
+      'El trabajador elegido no está disponible para ese servicio y zona',
+    );
+  }
+}
+
   const dias = Math.round(
     await this.sistema.obtenerNumero('dias_vigencia_solicitud', DIAS_VIGENCIA_DEFECTO),
   );
@@ -109,6 +139,7 @@ async crearSolicitud(idCliente: number, dto: CrearSolicitudDto) {
             manager.create(SolicitudFoto, {
               id_solicitud: solicitud.id_solicitud,
               ruta_archivo: ruta,
+              id_trabajador_destino: dto.id_trabajador_destino ?? null,
             }),
           ),
         );
@@ -136,15 +167,22 @@ async crearSolicitud(idCliente: number, dto: CrearSolicitudDto) {
   private async notificarTrabajadoresCompatibles(solicitud: SolicitudServicio) {
     const destinatarios: { id_usuario: number }[] = await this.dataSource.query(
       `SELECT p.id_usuario
-         FROM perfiles_trabajador p
-         JOIN usuarios u ON u.id_usuario = p.id_usuario
-        WHERE p.estado_verificacion = 'aprobado' AND u.estado = 'activa'
-          AND p.id_usuario <> $3
-          AND EXISTS (SELECT 1 FROM trabajador_categorias tc
-                       WHERE tc.id_trabajador = p.id_usuario AND tc.id_categoria = $1)
-          AND EXISTS (SELECT 1 FROM trabajador_zonas tz
-                       WHERE tz.id_trabajador = p.id_usuario AND tz.id_zona = $2)
-        LIMIT 200`,
+           FROM perfiles_trabajador p
+           JOIN usuarios u ON u.id_usuario = p.id_usuario
+          WHERE p.estado_verificacion = 'aprobado'
+            AND u.estado = 'activa'
+            AND p.id_usuario <> $3
+            AND EXISTS (
+              SELECT 1 FROM trabajador_categorias tc
+               WHERE tc.id_trabajador = p.id_usuario
+                 AND tc.id_categoria = $1
+            )
+            AND EXISTS (
+              SELECT 1 FROM trabajador_zonas tz
+               WHERE tz.id_trabajador = p.id_usuario
+                 AND tz.id_zona = $2
+            )
+          LIMIT 200`,
       [solicitud.id_categoria, solicitud.id_zona, solicitud.id_cliente],
     );
     for (const d of destinatarios) {
@@ -180,6 +218,7 @@ async crearSolicitud(idCliente: number, dto: CrearSolicitudDto) {
       `s.id_cliente <> $1`,
       `EXISTS (SELECT 1 FROM trabajador_categorias tc WHERE tc.id_trabajador = $1 AND tc.id_categoria = s.id_categoria)`,
       `EXISTS (SELECT 1 FROM trabajador_zonas tz WHERE tz.id_trabajador = $1 AND tz.id_zona = s.id_zona)`,
+      `(s.id_trabajador_destino IS NULL OR s.id_trabajador_destino = $1)`,
     ];
     if (filtros.id_categoria) {
       params.push(filtros.id_categoria);
@@ -225,6 +264,15 @@ async crearSolicitud(idCliente: number, dto: CrearSolicitudDto) {
     const solicitud = await this.buscarSolicitud(id);
     const esDueno = solicitud.id_cliente === usuario.id_usuario;
     const esSupervisor = usuario.roles.includes('supervisor') || usuario.roles.includes('super_supervisor');
+
+    if (
+      !esDueno &&
+      !esSupervisor &&
+      solicitud.id_trabajador_destino !== null &&
+      solicitud.id_trabajador_destino !== usuario.id_usuario
+    ) {
+      throw new ForbiddenException('Esta solicitud fue dirigida a otro trabajador');
+    }
 
     if (!esDueno && !esSupervisor) {
       const oferto = await this.ofertaRepository.existsBy({
@@ -356,6 +404,17 @@ async crearSolicitud(idCliente: number, dto: CrearSolicitudDto) {
     }
     if (solicitud.id_cliente === idTrabajador) {
       throw new BadRequestException('No puedes ofertar en tu propia solicitud');
+    }
+    const destinatario = solicitud.id_trabajador_destino;
+
+    if (
+      destinatario !== null &&
+      destinatario !== undefined &&
+      destinatario !== idTrabajador
+    ) {
+      throw new ForbiddenException(
+        'Esta solicitud fue dirigida a otro trabajador',
+      );
     }
 
     // RN-18: la cuenta suspendida no puede ofertar

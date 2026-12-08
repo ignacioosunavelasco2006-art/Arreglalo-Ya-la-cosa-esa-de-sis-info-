@@ -338,6 +338,19 @@ export class NuevaSolicitud {
   });
 
   constructor() {
+    const params = this.ruta.snapshot.queryParamMap;
+
+    const idTrabajador = Number(params.get('id_trabajador_destino'));
+    const idCategoria = Number(params.get('id_categoria'));
+    const idZona = Number(params.get('id_zona'));
+
+    this.trabajadorDestino.set(idTrabajador > 0 ? idTrabajador : null);
+
+    this.form.patchValue({
+      id_categoria: idCategoria > 0 ? idCategoria : 0,
+      id_zona: idZona > 0 ? idZona : 0,
+    });
+
     this.form.controls.es_urgente.valueChanges.subscribe(() => {
       this.validarUrgencia();
     });
@@ -410,6 +423,10 @@ export class NuevaSolicitud {
         descripcion: v.descripcion.trim(),
         direccion_exacta: v.direccion_exacta.trim(),
         fecha_deseada: new Date(v.fecha_deseada).toISOString(),
+
+        ...(this.trabajadorDestino()
+        ? { id_trabajador_destino: this.trabajadorDestino()! }
+        : {}),
 
         ...(v.presupuesto
           ? { presupuesto_aproximado: v.presupuesto }

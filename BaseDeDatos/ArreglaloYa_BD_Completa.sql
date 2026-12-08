@@ -791,6 +791,7 @@ ALTER TABLE public.solicitudes_finalizacion ALTER COLUMN id_finalizacion ADD GEN
 CREATE TABLE public.solicitudes_servicio (
     id_solicitud integer NOT NULL,
     id_cliente integer NOT NULL,
+    id_trabajador_destino integer,
     id_categoria integer NOT NULL,
     id_zona integer NOT NULL,
     descripcion text NOT NULL,
@@ -822,6 +823,11 @@ ALTER TABLE public.solicitudes_servicio ALTER COLUMN id_solicitud ADD GENERATED 
     NO MAXVALUE
     CACHE 1
 );
+
+ALTER TABLE ONLY public.solicitudes_servicio
+    ADD CONSTRAINT solicitudes_servicio_trabajador_destino_fkey
+    FOREIGN KEY (id_trabajador_destino)
+    REFERENCES public.perfiles_trabajador(id_usuario);
 
 
 --
