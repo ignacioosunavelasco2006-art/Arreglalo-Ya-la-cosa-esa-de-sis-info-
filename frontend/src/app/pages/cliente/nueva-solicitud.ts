@@ -7,7 +7,7 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { CatalogosService } from '../../core/catalogos.service';
 import { mensajeDeError } from '../../core/errores';
@@ -298,7 +298,9 @@ export class NuevaSolicitud {
   private api = inject(SolicitudesService);
   private catalogos = inject(CatalogosService);
   private router = inject(Router);
+  private ruta = inject(ActivatedRoute);
 
+  trabajadorDestino = signal<number | null>(null);
   categorias = signal<Categoria[]>([]);
   zonas = signal<Zona[]>([]);
   cargando = signal(false);

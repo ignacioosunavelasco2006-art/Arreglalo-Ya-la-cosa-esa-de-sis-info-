@@ -100,10 +100,11 @@ import { TrabajadoresService } from '../../core/trabajadores.service';
                 }
 
                 <a
-                  class="btn btn-outline-primary btn-sm"
-                  [routerLink]="['/trabajadores', t.id_usuario]"
+                    class="btn btn-outline-primary btn-sm"
+                    [routerLink]="['/trabajadores', t.id_usuario]"
+                    [queryParams]="{ categoria: categoria(), zona: zona() }"
                 >
-                  Ver perfil
+                    Ver perfil
                 </a>
               </div>
             </article>
