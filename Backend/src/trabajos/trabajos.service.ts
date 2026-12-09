@@ -1186,16 +1186,6 @@ export class TrabajosService {
     return numero;
   }
 
-  private aEnteroRequerido(valor: unknown, campo: string) {
-    const numero = this.aEnteroOpcional(valor, campo);
-
-    if (numero === undefined) {
-      throw new BadRequestException(`${campo} es obligatorio`);
-    }
-
-    return numero;
-  }
-
   // PostgreSQL devuelve los NUMERIC como texto; se convierten a número
   private aNumero(valor: number | null) {
     return valor === null || valor === undefined
