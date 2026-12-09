@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
 import { API_URL } from './config';
-import { PerfilPublico, RendimientoRespuesta } from './modelos';
+import { PerfilPublico, RendimientoRespuesta, ResultadoBusquedaTrabajadores } from './modelos';
 
 @Injectable({ providedIn: 'root' })
 export class TrabajadoresService {
@@ -11,6 +11,21 @@ export class TrabajadoresService {
   // Perfil público (sin carnet ni documentos)
   perfil(id: number) {
     return this.http.get<PerfilPublico>(`${API_URL}/trabajadores/${id}`);
+  }
+
+  buscar(filtros: {categoria?: number; zona?: number; q?: string; disponibles?: boolean;} = {}) 
+  {
+    let params = new HttpParams();
+
+    if (filtros.categoria) params = params.set('categoria', filtros.categoria);
+    if (filtros.zona) params = params.set('zona', filtros.zona);
+    if (filtros.q) params = params.set('q', filtros.q);
+    if (filtros.disponibles) params = params.set('disponibles', true);
+
+    return this.http.get<ResultadoBusquedaTrabajadores>(
+      `${API_URL}/trabajadores`,
+      { params },
+    );
   }
 
   // Panel de rendimiento del propio trabajador (el id sale del token)

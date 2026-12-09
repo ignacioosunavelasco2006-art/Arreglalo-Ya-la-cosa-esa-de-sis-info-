@@ -42,6 +42,10 @@ export class SolicitudesService {
     return this.http.post<OfertaPropia>(`${API_URL}/solicitudes/${idSolicitud}/ofertas`, datos);
   }
 
+  rechazarSolicitud(idSolicitud: number) {
+  return this.http.patch<Solicitud>(`${API_URL}/solicitudes/${idSolicitud}/rechazar`, {});
+  }
+
   misOfertas() {
     return this.http.get<OfertaPropia[]>(`${API_URL}/solicitudes/ofertas/mias`);
   }

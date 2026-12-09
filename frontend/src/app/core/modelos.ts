@@ -70,6 +70,7 @@ export interface Solicitud {
   fecha_publicacion: string;
   fecha_vencimiento: string;
   fotos?: { id_foto?: number; ruta_archivo: string }[];
+  id_trabajador_destino?: number | null;
 }
 
 export interface NuevaSolicitud {
@@ -81,7 +82,8 @@ export interface NuevaSolicitud {
   presupuesto_aproximado?: number;
   fotos?: string[]; // rutas devueltas por POST /archivos
   es_urgente?: boolean;
-motivo_urgencia?: string;
+  motivo_urgencia?: string;
+  id_trabajador_destino?: number;
 }
 
 export interface ResumenTrabajador {
@@ -207,6 +209,34 @@ export interface PerfilPublico {
     respuesta_trabajador: string | null;
     fecha: string;
   }[];
+}
+
+export interface TrabajadorBusqueda {
+  id_usuario: number;
+  nombres: string;
+  apellidos: string;
+  descripcion: string | null;
+  anios_experiencia: number;
+  foto_perfil: string | null;
+  calificacion_promedio: number;
+  total_calificaciones: number;
+  disponible: boolean;
+  estado_disponibilidad: string;
+  etiqueta: string | null;
+  categorias: {
+    id_categoria: number;
+    nombre: string;
+    precio_estimado: number | null;
+  }[];
+  zonas: {
+    id_zona: number;
+    nombre: string;
+  }[];
+}
+
+export interface ResultadoBusquedaTrabajadores {
+  resultados: TrabajadorBusqueda[];
+  sugerencia?: string;
 }
 
 export interface Parametro {

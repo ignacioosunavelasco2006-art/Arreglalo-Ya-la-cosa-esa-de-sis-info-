@@ -43,4 +43,7 @@ export class SolicitudServicio {
 
   @Column({ type: 'timestamp without time zone' })
   fecha_vencimiento: Date;
+
+  @Column({ type: 'int', nullable: true })
+  id_trabajador_destino: number | null;
 }

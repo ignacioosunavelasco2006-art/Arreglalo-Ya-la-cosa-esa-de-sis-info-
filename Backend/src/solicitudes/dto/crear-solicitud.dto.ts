@@ -1,6 +1,6 @@
 import { Type } from 'class-transformer';
 import {
-  ArrayMaxSize, IsArray, IsDateString, IsInt, IsNumber, IsOptional, IsPositive, IsString, MaxLength, MinLength,IsBoolean,IsNotEmpty,ValidateIf,
+  ArrayMaxSize, IsArray, IsDateString, IsInt, IsNumber, IsOptional, IsPositive, IsString, MaxLength, MinLength,IsBoolean,IsNotEmpty,ValidateIf, Min
 } from 'class-validator';
 
 // El cliente sale del token. RF-11: descripción, fotos, ubicación y fecha deseada.
@@ -29,6 +29,12 @@ export class CrearSolicitudDto {
     @IsOptional()
   @IsBoolean()
   es_urgente?: boolean;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  id_trabajador_destino?: number;
 
   @ValidateIf((dto) => dto.es_urgente === true)
   @IsString()

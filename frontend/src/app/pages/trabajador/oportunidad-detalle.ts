@@ -87,6 +87,15 @@ import { Imagen } from '../../shared/imagen';
               {{ enviando() ? 'Enviando...' : 'Enviar oferta' }}
             </button>
           </form>
+          @if (s.id_trabajador_destino != null) {
+            <button
+              class="btn btn-outline-danger mt-2"
+              type="button"
+              [disabled]="enviando()"
+              (click)="rechazar()">
+              {{ enviando() ? 'Procesando...' : 'Rechazar solicitud' }}
+            </button>
+          }
         </div></div>
       } @else {
         <div class="alert alert-secondary">Esta solicitud ya no está abierta.</div>
@@ -170,6 +179,24 @@ export class OportunidadDetalle {
       error: (e) => {
         this.error.set(mensajeDeError(e));
         this.cargando.set(false);
+      },
+    });
+  }
+
+  rechazar() {
+    if (!confirm('¿Seguro que quieres rechazar esta solicitud?')) return;
+
+    this.enviando.set(true);
+    this.error.set(null);
+
+    this.api.rechazarSolicitud(this.id).subscribe({
+      next: (solicitud) => {
+        this.solicitud.set(solicitud);
+        this.enviando.set(false);
+      },
+      error: (e) => {
+        this.error.set(mensajeDeError(e));
+        this.enviando.set(false);
       },
     });
   }
