@@ -2407,6 +2407,14 @@ ALTER TABLE ONLY public.solicitudes_servicio
 ALTER TABLE ONLY public.solicitudes_servicio
     ADD CONSTRAINT solicitudes_servicio_id_cliente_fkey FOREIGN KEY (id_cliente) REFERENCES public.usuarios(id_usuario);
 
+--
+-- Name: solicitudes_servicio solicitudes_servicio_trabajador_destino_fkey; Type: FK CONSTRAINT
+--
+
+ALTER TABLE ONLY public.solicitudes_servicio
+    ADD CONSTRAINT solicitudes_servicio_trabajador_destino_fkey
+    FOREIGN KEY (id_trabajador_destino)
+    REFERENCES public.perfiles_trabajador(id_usuario);
 
 --
 -- TOC entry 5517 (class 2606 OID 43281)

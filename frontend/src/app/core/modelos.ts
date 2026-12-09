@@ -70,6 +70,7 @@ export interface Solicitud {
   fecha_publicacion: string;
   fecha_vencimiento: string;
   fotos?: { id_foto?: number; ruta_archivo: string }[];
+  id_trabajador_destino?: number | null;
 }
 
 export interface NuevaSolicitud {

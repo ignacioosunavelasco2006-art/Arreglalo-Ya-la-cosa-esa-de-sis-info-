@@ -140,7 +140,6 @@ async crearSolicitud(idCliente: number, dto: CrearSolicitudDto) {
             manager.create(SolicitudFoto, {
               id_solicitud: solicitud.id_solicitud,
               ruta_archivo: ruta,
-              id_trabajador_destino: dto.id_trabajador_destino ?? null,
             }),
           ),
         );
@@ -394,6 +393,36 @@ async crearSolicitud(idCliente: number, dto: CrearSolicitudDto) {
     return this.fotoRepository.save(
       this.fotoRepository.create({ id_solicitud: idSolicitud, ruta_archivo: dto.ruta_archivo }),
     );
+  }
+
+  async rechazarSolicitud(idSolicitud: number, idTrabajador: number) {
+    const solicitud = await this.buscarSolicitud(idSolicitud);
+
+    if (solicitud.estado !== 'abierta') {
+      throw new BadRequestException('La solicitud ya no está abierta');
+    }
+
+    if (solicitud.id_trabajador_destino !== idTrabajador) {
+      throw new ForbiddenException('Esta solicitud no fue dirigida a ti');
+    }
+
+    solicitud.estado = 'rechazada_trabajador';
+    const guardada = await this.solicitudRepository.save(solicitud);
+
+    await this.sistema.auditar(
+      idTrabajador,
+      'solicitud_rechazada_trabajador',
+      'solicitudes_servicio',
+      idSolicitud,
+    );
+
+    await this.sistema.notificar(
+      solicitud.id_cliente,
+      'solicitud_rechazada_trabajador',
+      `El trabajador rechazó tu solicitud #${idSolicitud}.`,
+    );
+
+    return this.formatearSolicitud(guardada, true);
   }
 
   // ===============================================================
