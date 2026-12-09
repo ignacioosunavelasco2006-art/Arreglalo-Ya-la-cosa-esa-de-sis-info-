@@ -804,7 +804,7 @@ CREATE TABLE public.solicitudes_servicio (
     fecha_publicacion timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     fecha_vencimiento timestamp without time zone NOT NULL,
     CONSTRAINT solicitudes_servicio_urgencia_check CHECK ((NOT es_urgente) OR (motivo_urgencia IS NOT NULL AND length(trim(motivo_urgencia)) >= 10)),
-    CONSTRAINT solicitudes_servicio_estado_check CHECK (((estado)::text = ANY ((ARRAY['abierta'::character varying, 'contratada'::character varying, 'vencida'::character varying, 'cancelada'::character varying])::text[]))),
+    CONSTRAINT solicitudes_servicio_estado_check CHECK (((estado)::text = ANY ((ARRAY['abierta'::character varying, 'contratada'::character varying, 'vencida'::character varying, 'cancelada'::character varying, 'rechazada_trabajador'::character varying])::text[]))),
     CONSTRAINT solicitudes_servicio_presupuesto_aproximado_check CHECK ((presupuesto_aproximado > (0)::numeric))
 );
 
@@ -1899,13 +1899,6 @@ ALTER TABLE ONLY public.solicitudes_servicio
 
 ALTER TABLE ONLY public.solicitudes_servicio
     ADD CONSTRAINT solicitudes_servicio_pkey PRIMARY KEY (id_solicitud);
-
-
-ALTER TABLE ONLY public.solicitudes_servicio
-    ADD CONSTRAINT solicitudes_servicio_trabajador_destino_fkey
-    FOREIGN KEY (id_trabajador_destino)
-    REFERENCES public.perfiles_trabajador(id_usuario);
-
 
 --
 -- TOC entry 5491 (class 2606 OID 43729)
