@@ -457,7 +457,7 @@ CREATE TABLE public.inspecciones (
     id_inspeccion integer NOT NULL,
     id_trabajador integer NOT NULL,
     id_supervisor integer NOT NULL,
-    id_inspector integer NOT NULL,
+    id_supervisor_asignado integer NOT NULL,
     fecha_programada timestamp without time zone NOT NULL,
     estado character varying(20) DEFAULT 'programada'::character varying NOT NULL,
     resultado character varying(500),
@@ -2241,11 +2241,11 @@ ALTER TABLE ONLY public.incrementos_precio
 
 --
 -- TOC entry 5512 (class 2606 OID 43242)
--- Name: inspecciones inspecciones_id_inspector_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+-- Name: inspecciones inspecciones_id_supervisor_asignado_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
 ALTER TABLE ONLY public.inspecciones
-    ADD CONSTRAINT inspecciones_id_inspector_fkey FOREIGN KEY (id_inspector) REFERENCES public.usuarios(id_usuario);
+    ADD CONSTRAINT inspecciones_id_supervisor_asignado_fkey FOREIGN KEY (id_supervisor_asignado) REFERENCES public.usuarios(id_usuario);
 
 
 --
@@ -2533,16 +2533,33 @@ ALTER TABLE ONLY public.visitas_previas
 --
 
 
+CREATE TABLE IF NOT EXISTS public.reprogramaciones_trabajo (
+    id_reprogramacion integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_trabajo integer NOT NULL REFERENCES public.trabajos(id_trabajo) ON DELETE CASCADE,
+    id_solicitante integer NOT NULL REFERENCES public.usuarios(id_usuario),
+    fecha_inicio_anterior timestamp without time zone,
+    fecha_fin_anterior timestamp without time zone,
+    fecha_inicio_propuesta timestamp without time zone NOT NULL,
+    fecha_fin_propuesta timestamp without time zone NOT NULL,
+    motivo character varying(500) NOT NULL,
+    estado character varying(20) DEFAULT 'pendiente'::character varying NOT NULL,
+    id_respondido_por integer REFERENCES public.usuarios(id_usuario),
+    motivo_rechazo character varying(300),
+    fecha_solicitud timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    fecha_respuesta timestamp without time zone,
+    CONSTRAINT reprogramaciones_trabajo_fechas_check CHECK (fecha_fin_propuesta > fecha_inicio_propuesta),
+    CONSTRAINT reprogramaciones_trabajo_estado_check CHECK (
+        (estado)::text = ANY ((ARRAY[
+            'pendiente'::character varying,
+            'aceptada'::character varying,
+            'rechazada'::character varying
+        ])::text[])
+    )
+);
 
-
--- Extensión necesaria para generar hashes bcrypt compatibles en las cuentas demo.
-CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;
-
--- ==============================================================
--- DATOS DE PRUEBA
--- Cuentas demo: todas usan la contraseña Demo2026!
--- Hash bcrypt compatible con el login del backend (pgcrypto).
--- ==============================================================
+CREATE UNIQUE INDEX IF NOT EXISTS uq_una_reprogramacion_pendiente_por_trabajo
+    ON public.reprogramaciones_trabajo USING btree (id_trabajo)
+    WHERE ((estado)::text = 'pendiente'::text);
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;
 SET search_path TO public;
@@ -2554,7 +2571,6 @@ SELECT x.nombre, x.descripcion
 FROM (VALUES
   ('cliente', 'Cuenta demo de cliente'),
   ('trabajador', 'Cuenta demo de trabajador'),
-  ('inspector', 'Cuenta demo de inspector'),
   ('supervisor', 'Cuenta demo de supervisor'),
   ('super_supervisor', 'Cuenta demo de super supervisor')
 ) AS x(nombre, descripcion)
@@ -2585,13 +2601,11 @@ FROM (VALUES
 ) AS x(clave, valor, descripcion)
 WHERE NOT EXISTS (SELECT 1 FROM parametros_sistema p WHERE p.clave = x.clave);
 
--- Insertar las cuentas si aún no existen; actualizar su clave demo si ya existen.
 INSERT INTO usuarios (nombres, apellidos, correo, contrasena_hash, telefono, estado)
 SELECT x.nombres, x.apellidos, x.correo, public.crypt('Demo2026!', public.gen_salt('bf', 10)), x.telefono, 'activa'
 FROM (VALUES
   ('Clara', 'Cliente Demo', 'demo.cliente@arreglalo.test', '70000001'),
   ('Tomás', 'Trabajador Demo', 'demo.trabajador@arreglalo.test', '70000002'),
-  ('Iris', 'Inspectora Demo', 'demo.inspector@arreglalo.test', '70000003'),
   ('Sofía', 'Supervisora Demo', 'demo.supervisor@arreglalo.test', '70000004'),
   ('Samuel', 'Super Supervisor Demo', 'demo.supervisor2@arreglalo.test', '70000005')
 ) AS x(nombres, apellidos, correo, telefono)
@@ -2603,7 +2617,6 @@ SET contrasena_hash = public.crypt('Demo2026!', public.gen_salt('bf', 10)),
 WHERE correo IN (
   'demo.cliente@arreglalo.test',
   'demo.trabajador@arreglalo.test',
-  'demo.inspector@arreglalo.test',
   'demo.supervisor@arreglalo.test',
   'demo.supervisor2@arreglalo.test'
 );
@@ -2612,7 +2625,6 @@ DO $seed$
 DECLARE
   v_cliente integer;
   v_trabajador integer;
-  v_inspector integer;
   v_supervisor integer;
   v_super_supervisor integer;
   v_categoria integer;
@@ -2632,7 +2644,6 @@ DECLARE
 BEGIN
   SELECT id_usuario INTO STRICT v_cliente FROM usuarios WHERE correo = 'demo.cliente@arreglalo.test';
   SELECT id_usuario INTO STRICT v_trabajador FROM usuarios WHERE correo = 'demo.trabajador@arreglalo.test';
-  SELECT id_usuario INTO STRICT v_inspector FROM usuarios WHERE correo = 'demo.inspector@arreglalo.test';
   SELECT id_usuario INTO STRICT v_supervisor FROM usuarios WHERE correo = 'demo.supervisor@arreglalo.test';
   SELECT id_usuario INTO STRICT v_super_supervisor FROM usuarios WHERE correo = 'demo.supervisor2@arreglalo.test';
 
@@ -2641,7 +2652,6 @@ BEGIN
   FROM (VALUES
     ('demo.cliente@arreglalo.test', 'cliente'),
     ('demo.trabajador@arreglalo.test', 'trabajador'),
-    ('demo.inspector@arreglalo.test', 'inspector'),
     ('demo.supervisor@arreglalo.test', 'supervisor'),
     ('demo.supervisor2@arreglalo.test', 'super_supervisor')
   ) AS x(correo, rol)
@@ -2657,7 +2667,6 @@ BEGIN
   SELECT id_zona INTO STRICT v_zona FROM zonas WHERE nombre = 'Centro';
   SELECT id_zona INTO STRICT v_zona_norte FROM zonas WHERE nombre = 'Norte';
 
-  -- Perfil aprobado con una categoría, dos zonas y disponibilidad.
   INSERT INTO perfiles_trabajador
     (id_usuario, carnet_identidad, descripcion, anios_experiencia, estado_verificacion,
      calificacion_promedio, total_calificaciones, id_supervisor_revisor, fecha_decision)
@@ -2695,7 +2704,6 @@ BEGIN
       AND d.hora_inicio = TIME '09:00' AND d.hora_fin = TIME '17:00'
   );
 
-  -- Caso 1: solicitud abierta con una oferta pendiente.
   INSERT INTO solicitudes_servicio
     (id_cliente, id_categoria, id_zona, descripcion, es_urgente, motivo_urgencia,
      direccion_exacta, fecha_deseada, presupuesto_aproximado, estado, fecha_vencimiento)
@@ -2717,7 +2725,6 @@ BEGIN
   SELECT id_oferta INTO STRICT v_oferta_abierta FROM ofertas
   WHERE id_solicitud = v_sol_abierta AND id_trabajador = v_trabajador;
 
-  -- Caso 2: trabajo con reclamo en revisión para probar la vista del supervisor.
   INSERT INTO solicitudes_servicio
     (id_cliente, id_categoria, id_zona, descripcion, es_urgente, motivo_urgencia,
      direccion_exacta, fecha_deseada, presupuesto_aproximado, estado, fecha_vencimiento)
@@ -2757,7 +2764,6 @@ BEGIN
   SELECT v_trabajo_reclamo, 'anticipo', 'plataforma', 62.50, 0, 'confirmado', CURRENT_TIMESTAMP - INTERVAL '7 days'
   WHERE NOT EXISTS (SELECT 1 FROM pagos p WHERE p.id_trabajo = v_trabajo_reclamo AND p.tipo = 'anticipo');
 
-  -- Caso 3: trabajo terminado con reclamo resuelto, para el historial de cerrados.
   INSERT INTO solicitudes_servicio
     (id_cliente, id_categoria, id_zona, descripcion, es_urgente, motivo_urgencia,
      direccion_exacta, fecha_deseada, presupuesto_aproximado, estado, fecha_vencimiento)
@@ -2809,7 +2815,6 @@ BEGIN
   SELECT v_trabajo_historial, NULL, 'terminado', v_trabajador, CURRENT_TIMESTAMP - INTERVAL '18 days'
   WHERE NOT EXISTS (SELECT 1 FROM trabajo_historial_estados h WHERE h.id_trabajo = v_trabajo_historial AND h.estado_nuevo = 'terminado');
 
-  -- El historial de reclamos filtra por entidad e ID de la entidad.
   INSERT INTO bitacora_auditoria (id_usuario, accion, entidad, id_entidad, detalle, fecha)
   SELECT v_cliente, 'reclamo_creado', 'reclamos', v_reclamo_abierto, 'Se creó el reclamo demo y quedó en revisión.', CURRENT_TIMESTAMP - INTERVAL '4 days'
   WHERE NOT EXISTS (SELECT 1 FROM bitacora_auditoria b WHERE b.accion = 'reclamo_creado' AND b.entidad = 'reclamos' AND b.id_entidad = v_reclamo_abierto);
@@ -2829,7 +2834,3 @@ END
 $seed$;
 
 COMMIT;
-
--- Las evidencias se cargan desde la aplicación para que el enlace corresponda
--- a un archivo que realmente exista en el servidor.
-

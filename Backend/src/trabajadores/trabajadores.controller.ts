@@ -28,12 +28,11 @@ import { ReprogramarInspeccionDto } from './dto/reprogramar-inspeccion.dto';
 import { BuscarTrabajadoresDto } from './dto/buscar-trabajadores.dto';
 
 import { Roles } from '../auth/decorators/roles.decorator';
-import { CurrentUser, UsuarioAutenticado } from '../auth/decorators/current-user.decorator';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
 
+// Roles que pueden realizar funciones de supervisión.
 const SUPERVISION = ['supervisor', 'super_supervisor'] as const;
 
-// ORDEN IMPORTANTE: las rutas fijas ("mi-perfil", "revision", "inspecciones/...")
-// van antes que ":id", si no Nest las confundiría con un id.
 @Controller('trabajadores')
 export class TrabajadoresController {
   constructor(private readonly trabajadoresService: TrabajadoresService) {}
@@ -41,23 +40,32 @@ export class TrabajadoresController {
   // ================= MI PERFIL (trabajador del token) =================
 
   @Post('mi-perfil')
-  crearPerfil(@CurrentUser('id_usuario') id: number, @Body() dto: CrearPerfilTrabajadorDto) {
+  crearPerfil(
+    @CurrentUser('id_usuario') id: number,
+    @Body() dto: CrearPerfilTrabajadorDto,
+  ) {
     return this.trabajadoresService.crearPerfil(id, dto);
   }
-@Post('mi-perfil/foto-perfil')
-@UseInterceptors(FileInterceptor('foto'))
-subirFotoPerfil(
-  @CurrentUser('id_usuario') id: number,
-@UploadedFile() foto: any,) {
-  return this.trabajadoresService.subirFotoPerfil(id, foto);
-}
+
+  @Post('mi-perfil/foto-perfil')
+  @UseInterceptors(FileInterceptor('foto'))
+  subirFotoPerfil(
+    @CurrentUser('id_usuario') id: number,
+    @UploadedFile() foto: any,
+  ) {
+    return this.trabajadoresService.subirFotoPerfil(id, foto);
+  }
+
   @Get('mi-perfil')
   miPerfil(@CurrentUser('id_usuario') id: number) {
     return this.trabajadoresService.obtenerMiPerfil(id);
   }
 
   @Patch('mi-perfil')
-  actualizarPerfil(@CurrentUser('id_usuario') id: number, @Body() dto: ActualizarPerfilTrabajadorDto) {
+  actualizarPerfil(
+    @CurrentUser('id_usuario') id: number,
+    @Body() dto: ActualizarPerfilTrabajadorDto,
+  ) {
     return this.trabajadoresService.actualizarPerfil(id, dto);
   }
 
@@ -67,7 +75,10 @@ subirFotoPerfil(
   }
 
   @Post('mi-perfil/documentos')
-  subirDocumento(@CurrentUser('id_usuario') id: number, @Body() dto: SubirDocumentoDto) {
+  subirDocumento(
+    @CurrentUser('id_usuario') id: number,
+    @Body() dto: SubirDocumentoDto,
+  ) {
     return this.trabajadoresService.subirDocumento(id, dto);
   }
 
@@ -77,12 +88,18 @@ subirFotoPerfil(
   }
 
   @Put('mi-perfil/categorias')
-  asignarCategorias(@CurrentUser('id_usuario') id: number, @Body() dto: AsignarCategoriasDto) {
+  asignarCategorias(
+    @CurrentUser('id_usuario') id: number,
+    @Body() dto: AsignarCategoriasDto,
+  ) {
     return this.trabajadoresService.asignarCategorias(id, dto);
   }
 
   @Put('mi-perfil/zonas')
-  asignarZonas(@CurrentUser('id_usuario') id: number, @Body() dto: AsignarZonasDto) {
+  asignarZonas(
+    @CurrentUser('id_usuario') id: number,
+    @Body() dto: AsignarZonasDto,
+  ) {
     return this.trabajadoresService.asignarZonas(id, dto);
   }
 
@@ -92,7 +109,10 @@ subirFotoPerfil(
   }
 
   @Post('mi-perfil/disponibilidad')
-  crearDisponibilidad(@CurrentUser('id_usuario') id: number, @Body() dto: CrearDisponibilidadDto) {
+  crearDisponibilidad(
+    @CurrentUser('id_usuario') id: number,
+    @Body() dto: CrearDisponibilidadDto,
+  ) {
     return this.trabajadoresService.crearDisponibilidad(id, dto);
   }
 
@@ -102,7 +122,11 @@ subirFotoPerfil(
     @Param('idDisponibilidad', ParseIntPipe) idDisponibilidad: number,
     @Body() dto: ActualizarDisponibilidadDto,
   ) {
-    return this.trabajadoresService.actualizarDisponibilidad(id, idDisponibilidad, dto);
+    return this.trabajadoresService.actualizarDisponibilidad(
+      id,
+      idDisponibilidad,
+      dto,
+    );
   }
 
   @Roles('trabajador')
@@ -115,25 +139,32 @@ subirFotoPerfil(
     return this.trabajadoresService.miRendimiento(id, desde, hasta);
   }
 
-  // ================= INSPECCIONES (rutas fijas) =================
+  // ================= INSPECCIONES =================
 
-  @Roles('inspector')
+  // Supervisor y super supervisor pueden consultar todas las inspecciones.
+  @Roles(...SUPERVISION)
   @Get('inspecciones/mias')
   misInspecciones(@CurrentUser('id_usuario') id: number) {
-    return this.trabajadoresService.misInspecciones(id);
+    return this.trabajadoresService.misInspecciones(id, true);
   }
 
-  // El inspector registra resultado y costo de transporte (RN-10)
-  @Roles('inspector')
+  // Supervisor y super supervisor registran el resultado de la inspección.
+  @Roles(...SUPERVISION)
   @Patch('inspecciones/:idInspeccion/resultado')
   registrarResultado(
     @Param('idInspeccion', ParseIntPipe) idInspeccion: number,
     @Body() dto: RegistrarResultadoDto,
-    @CurrentUser('id_usuario') idInspector: number,
+    @CurrentUser('id_usuario') idSupervisor: number,
   ) {
-    return this.trabajadoresService.registrarResultado(idInspeccion, dto, idInspector);
+    return this.trabajadoresService.registrarResultado(
+      idInspeccion,
+      dto,
+      idSupervisor,
+      true,
+    );
   }
 
+  // Reprogramar inspecciones.
   @Roles(...SUPERVISION)
   @Patch('inspecciones/:idInspeccion/reprogramar')
   reprogramar(
@@ -141,7 +172,11 @@ subirFotoPerfil(
     @Body() dto: ReprogramarInspeccionDto,
     @CurrentUser('id_usuario') idSupervisor: number,
   ) {
-    return this.trabajadoresService.reprogramarInspeccion(idInspeccion, dto, idSupervisor);
+    return this.trabajadoresService.reprogramarInspeccion(
+      idInspeccion,
+      dto,
+      idSupervisor,
+    );
   }
 
   // ================= SUPERVISIÓN =================
@@ -152,15 +187,13 @@ subirFotoPerfil(
     return this.trabajadoresService.obtenerCola(estado);
   }
 
-  // ================= BÚSQUEDA Y PERFIL PÚBLICO (usuario con sesión) =================
+  // ================= BÚSQUEDA Y PERFIL PÚBLICO =================
 
-  // RF-12: filtros por habilidad, zona y calificación
   @Get()
   buscar(@Query() filtros: BuscarTrabajadoresDto) {
     return this.trabajadoresService.buscar(filtros);
   }
 
-  // RF-06 / CU-06: perfil público (sin carnet ni documentos)
   @Get(':id')
   perfilPublico(@Param('id', ParseIntPipe) id: number) {
     return this.trabajadoresService.obtenerPerfilPublico(id);
@@ -172,14 +205,14 @@ subirFotoPerfil(
     return this.trabajadoresService.obtenerDetalle(id);
   }
 
-  // Documentos privados: solo administración (sección 8.16 del informe)
+  // Documentos privados: solo supervisión.
   @Roles(...SUPERVISION)
   @Get(':id/documentos')
   documentos(@Param('id', ParseIntPipe) id: number) {
     return this.trabajadoresService.obtenerDocumentos(id);
   }
 
-  // RF-09: aprobar, observar o rechazar
+  // Aprobar, observar o rechazar perfiles.
   @Roles(...SUPERVISION)
   @Patch(':id/revision')
   revisar(
@@ -187,9 +220,14 @@ subirFotoPerfil(
     @Body() dto: RevisarPerfilDto,
     @CurrentUser('id_usuario') idSupervisor: number,
   ) {
-    return this.trabajadoresService.revisarPerfil(id, dto, idSupervisor);
+    return this.trabajadoresService.revisarPerfil(
+      id,
+      dto,
+      idSupervisor,
+    );
   }
 
+  // Crear una inspección para un trabajador.
   @Roles(...SUPERVISION)
   @Post(':id/inspecciones')
   crearInspeccion(
@@ -197,10 +235,15 @@ subirFotoPerfil(
     @Body() dto: CrearInspeccionDto,
     @CurrentUser('id_usuario') idSupervisor: number,
   ) {
-    return this.trabajadoresService.crearInspeccion(id, dto, idSupervisor);
+    return this.trabajadoresService.crearInspeccion(
+      id,
+      dto,
+      idSupervisor,
+    );
   }
 
-  @Roles(...SUPERVISION, 'inspector')
+  // Consultar las inspecciones de un trabajador.
+  @Roles(...SUPERVISION)
   @Get(':id/inspecciones')
   inspecciones(@Param('id', ParseIntPipe) id: number) {
     return this.trabajadoresService.obtenerInspecciones(id);

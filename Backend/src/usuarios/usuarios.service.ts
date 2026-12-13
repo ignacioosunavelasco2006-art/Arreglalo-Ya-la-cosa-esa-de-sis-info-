@@ -25,7 +25,10 @@ import { ActualizarUsuarioDto } from './dto/actualizar-usuario.dto';
 import { GuardarDatosBancariosDto } from './dto/datos-bancarios.dto';
 import { CambiarContrasenaDto } from './dto/cambiar-contrasena.dto'; 
 
-const ROLES_INTERNOS = ['supervisor', 'super_supervisor', 'inspector'];
+const ROLES_INTERNOS = [
+  'supervisor',
+  'super_supervisor'
+];
 const ESTADOS_TRABAJO_VIVO = ['pendiente_anticipo', 'programado', 'en_camino', 'en_proceso'];
 
 const CAMPOS_PUBLICOS = {

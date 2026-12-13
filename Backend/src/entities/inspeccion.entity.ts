@@ -12,7 +12,7 @@ export class Inspeccion {
   id_supervisor: number;
 
   @Column({ type: 'int' })
-  id_inspector: number;
+  id_supervisor_asignado: number;
 
   @Column({ type: 'timestamp without time zone' })
   fecha_programada: Date;

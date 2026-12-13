@@ -10,8 +10,12 @@ const CLAVE_SESION = 'arreglalo_sesion';
 const CLAVE_ROL = 'arreglalo_rol_activo';
 
 // Orden de importancia para elegir el rol con el que se entra por defecto
-const ORDEN_ROLES = ['super_supervisor', 'supervisor', 'inspector', 'trabajador', 'cliente'];
-
+const ORDEN_ROLES = [
+  'super_supervisor',
+  'supervisor',
+  'trabajador',
+  'cliente'
+];
 interface Sesion {
   access_token: string;
   usuario: Usuario;

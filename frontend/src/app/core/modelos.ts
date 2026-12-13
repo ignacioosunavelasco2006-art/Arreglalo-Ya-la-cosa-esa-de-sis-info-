@@ -375,12 +375,12 @@ export interface Inspeccion {
   id_inspeccion: number;
   id_trabajador: number;
   id_supervisor: number;
-  id_inspector: number;
+  id_supervisor_asignado: number;
   fecha_programada: string;
-  estado: string; // programada | realizada | reprogramada
+  estado: 'programada' | 'realizada' | 'reprogramada';
   resultado: string | null;
   costo_transporte: number | null;
-  // Solo en la vista del inspector:
+  fecha_registro?: string;
   trabajador_nombre?: string;
   trabajador_telefono?: string;
   carnet_identidad?: string;
