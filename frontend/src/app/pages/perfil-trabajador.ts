@@ -1,15 +1,16 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { mensajeDeError } from '../core/errores';
 import { PerfilPublico } from '../core/modelos';
 import { TrabajadoresService } from '../core/trabajadores.service';
+import { AuthService } from '../core/auth.service';
 
 // RF-06 / CU-06: perfil público del trabajador (sin carnet ni documentos).
 @Component({
   selector: 'app-perfil-trabajador',
-  imports: [DatePipe, CurrencyPipe],
+  imports: [DatePipe, CurrencyPipe, RouterLink],
   template: `
     <button class="btn btn-link btn-sm p-0 mb-2" type="button" (click)="volver()">&larr; Volver</button>
 
@@ -45,6 +46,64 @@ import { TrabajadoresService } from '../core/trabajadores.service';
           </ul>
         </div>
       </div>
+
+      @if (auth.rolActivo() === 'cliente') {
+        @if (p.disponible && p.categorias.length > 0 && p.zonas.length > 0) {
+          <div class="card shadow-sm mb-4">
+            <div class="card-body">
+              <h2 class="h5">Solicitar servicio a este trabajador</h2>
+
+              <div class="row g-2 align-items-end">
+                <div class="col-md-5">
+                  <label class="form-label" for="servicioSolicitud">Servicio</label>
+                  <select
+                    id="servicioSolicitud"
+                    class="form-select"
+                    [value]="categoriaSolicitud() ?? ''"
+                    (change)="categoriaSolicitud.set(numero($event))"
+                  >
+                    @for (c of p.categorias; track c.id_categoria) {
+                      <option [value]="c.id_categoria">{{ c.nombre }}</option>
+                    }
+                  </select>
+                </div>
+
+                <div class="col-md-5">
+                  <label class="form-label" for="zonaSolicitud">Zona</label>
+                  <select
+                    id="zonaSolicitud"
+                    class="form-select"
+                    [value]="zonaSolicitud() ?? ''"
+                    (change)="zonaSolicitud.set(numero($event))"
+                  >
+                    @for (z of p.zonas; track z.id_zona) {
+                      <option [value]="z.id_zona">{{ z.nombre }}</option>
+                    }
+                  </select>
+                </div>
+
+                <div class="col-md-2">
+                  <a
+                    class="btn btn-primary w-100"
+                    [routerLink]="['/solicitudes/nueva']"
+                    [queryParams]="{
+                      id_trabajador_destino: p.id_usuario,
+                      id_categoria: categoriaSolicitud(),
+                      id_zona: zonaSolicitud()
+                    }"
+                  >
+                    Continuar
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        } @else {
+          <div class="alert alert-secondary">
+            Este trabajador no está disponible para recibir solicitudes ahora.
+          </div>
+        }
+      }
 
       <div class="row g-4">
         <div class="col-12 col-md-6">
@@ -98,7 +157,10 @@ import { TrabajadoresService } from '../core/trabajadores.service';
 export class PerfilTrabajador {
   private ruta = inject(ActivatedRoute);
   private api = inject(TrabajadoresService);
+  protected auth = inject(AuthService);
 
+  categoriaSolicitud = signal<number | null>(null);
+  zonaSolicitud = signal<number | null>(null);
   perfil = signal<PerfilPublico | null>(null);
   cargando = signal(true);
   error = signal<string | null>(null);
@@ -107,6 +169,23 @@ export class PerfilTrabajador {
     const id = Number(this.ruta.snapshot.paramMap.get('id'));
     this.api.perfil(id).subscribe({
       next: (p) => {
+        const categoriaFiltro = Number(this.ruta.snapshot.queryParamMap.get('categoria'));
+        const zonaFiltro = Number(this.ruta.snapshot.queryParamMap.get('zona'));
+
+        const categoriaElegida = p.categorias.some(
+          (c) => c.id_categoria === categoriaFiltro,
+        )
+          ? categoriaFiltro
+          : p.categorias[0]?.id_categoria ?? null;
+
+        const zonaElegida = p.zonas.some(
+          (z) => z.id_zona === zonaFiltro,
+        )
+          ? zonaFiltro
+          : p.zonas[0]?.id_zona ?? null;
+
+        this.categoriaSolicitud.set(categoriaElegida);
+        this.zonaSolicitud.set(zonaElegida);
         this.perfil.set(p);
         this.cargando.set(false);
       },
@@ -116,6 +195,11 @@ export class PerfilTrabajador {
       },
     });
   }
+
+  numero(event: Event): number | null {
+  const valor = (event.target as HTMLSelectElement).value;
+  return valor ? Number(valor) : null;
+}
 
   volver() {
     history.back();

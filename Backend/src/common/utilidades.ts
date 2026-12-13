@@ -9,11 +9,7 @@ export function manejarErrorBd(error: any, mensajeDuplicado?: string): never {
   }
   throw error;
 }
- 
-export function esEnteroPositivo(n: any): boolean {
-  return Number.isInteger(n) && n > 0;
-}
- 
+
 export function redondear(n: number): number {
   return Math.round(n * 100) / 100;
 }

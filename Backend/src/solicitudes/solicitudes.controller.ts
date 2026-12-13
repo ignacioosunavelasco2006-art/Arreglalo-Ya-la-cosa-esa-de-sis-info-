@@ -74,6 +74,15 @@ export class SolicitudesController {
     return this.solicitudesService.rechazarOferta(idOferta, idCliente);
   }
 
+  @Roles('trabajador')
+  @Patch(':id/rechazar')
+  rechazarSolicitud(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser('id_usuario') idTrabajador: number,
+  ) {
+    return this.solicitudesService.rechazarSolicitud(id, idTrabajador);
+  }
+
   // ================= Supervisión =================
 
   @Roles('supervisor', 'super_supervisor')

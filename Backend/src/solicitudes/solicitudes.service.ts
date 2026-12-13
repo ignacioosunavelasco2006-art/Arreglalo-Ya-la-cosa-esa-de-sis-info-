@@ -55,72 +55,139 @@ export class SolicitudesService {
   // SOLICITUDES
   // ===============================================================
 
-  // RF-11 / CU-11: el cliente es el del token
-  async crearSolicitud(idCliente: number, dto: CrearSolicitudDto) {
-    const fechaDeseada = this.convertirFecha(dto.fecha_deseada);
-    if (fechaDeseada.getTime() < Date.now()) {
-      throw new BadRequestException('La fecha deseada no puede ser pasada');
-    }
-
-    await this.verificarUsuarioActivo(idCliente, 'Cliente no encontrado');
-
-    const dias = Math.round(await this.sistema.obtenerNumero('dias_vigencia_solicitud', DIAS_VIGENCIA_DEFECTO));
-    const vencimiento = new Date();
-    vencimiento.setDate(vencimiento.getDate() + dias);
-
-    const fotos = dto.fotos ?? [];
-
-    try {
-      const guardada = await this.dataSource.transaction(async (manager) => {
-        const solicitud = await manager.save(
-          manager.create(SolicitudServicio, {
-            id_cliente: idCliente,
-            id_categoria: dto.id_categoria,
-            id_zona: dto.id_zona,
-            descripcion: dto.descripcion.trim(),
-            direccion_exacta: dto.direccion_exacta.trim(),
-            fecha_deseada: fechaDeseada,
-            presupuesto_aproximado: dto.presupuesto_aproximado ?? null,
-            fecha_vencimiento: vencimiento,
-          }),
-        );
-
-        if (fotos.length > 0) {
-          await manager.save(
-            SolicitudFoto,
-            fotos.map((ruta) =>
-              manager.create(SolicitudFoto, { id_solicitud: solicitud.id_solicitud, ruta_archivo: ruta }),
-            ),
-          );
-        }
-        return solicitud;
-      });
-
-      await this.sistema.auditar(idCliente, 'solicitud_publicada', 'solicitudes_servicio', guardada.id_solicitud);
-      // P2: "Notificar a trabajadores disponibles"
-      await this.notificarTrabajadoresCompatibles(guardada);
-
-      return this.formatearSolicitud(guardada, true);
-    } catch (error) {
-      manejarErrorBd(error, 'La categoría o la zona no existe');
-    }
+// RF-11 / CU-11: el cliente es el del token
+async crearSolicitud(idCliente: number, dto: CrearSolicitudDto) {
+  const fechaDeseada = this.convertirFecha(dto.fecha_deseada);
+  if (fechaDeseada.getTime() < Date.now()) {
+    throw new BadRequestException('La fecha deseada no puede ser pasada');
   }
 
+  // Comprobar que el motivo esté presente si la solicitud es urgente
+  if (dto.es_urgente && !dto.motivo_urgencia?.trim()) {
+    throw new BadRequestException(
+      'Debes explicar por qué necesitas atención urgente',
+    );
+  }
+
+  await this.verificarUsuarioActivo(idCliente, 'Cliente no encontrado');
+
+  if (dto.id_trabajador_destino) {
+  const [compatible] = await this.dataSource.query(
+    `SELECT EXISTS (
+        SELECT 1
+          FROM perfiles_trabajador p
+          JOIN usuarios u ON u.id_usuario = p.id_usuario
+        WHERE p.id_usuario = $1
+          AND p.estado_verificacion = 'aprobado'
+          AND u.estado = 'activa'
+          AND EXISTS (
+            SELECT 1 FROM trabajador_categorias tc
+              WHERE tc.id_trabajador = p.id_usuario
+                AND tc.id_categoria = $2
+          )
+          AND EXISTS (
+            SELECT 1 FROM trabajador_zonas tz
+              WHERE tz.id_trabajador = p.id_usuario
+                AND tz.id_zona = $3
+          )
+      ) AS valido`,
+    [dto.id_trabajador_destino, dto.id_categoria, dto.id_zona],
+  );
+
+  if (!compatible?.valido) {
+    throw new BadRequestException(
+      'El trabajador elegido no está disponible para ese servicio y zona',
+    );
+  }
+}
+
+  const dias = Math.round(
+    await this.sistema.obtenerNumero('dias_vigencia_solicitud', DIAS_VIGENCIA_DEFECTO),
+  );
+
+  const vencimiento = new Date();
+  vencimiento.setDate(vencimiento.getDate() + dias);
+
+  const fotos = dto.fotos ?? [];
+
+  try {
+    const guardada = await this.dataSource.transaction(async (manager) => {
+      const solicitud = await manager.save(
+        manager.create(SolicitudServicio, {
+          id_cliente: idCliente,
+          id_categoria: dto.id_categoria,
+          id_zona: dto.id_zona,
+          descripcion: dto.descripcion.trim(),
+          direccion_exacta: dto.direccion_exacta.trim(),
+          fecha_deseada: fechaDeseada,
+          presupuesto_aproximado: dto.presupuesto_aproximado ?? null,
+          id_trabajador_destino: dto.id_trabajador_destino ?? null,
+
+          // NUEVOS CAMPOS DE URGENCIA
+          es_urgente: dto.es_urgente ?? false,
+          motivo_urgencia: dto.es_urgente
+            ? dto.motivo_urgencia!.trim()
+            : null,
+
+          fecha_vencimiento: vencimiento,
+        }),
+      );
+
+      if (fotos.length > 0) {
+        await manager.save(
+          SolicitudFoto,
+          fotos.map((ruta) =>
+            manager.create(SolicitudFoto, {
+              id_solicitud: solicitud.id_solicitud,
+              ruta_archivo: ruta,
+            }),
+          ),
+        );
+      }
+
+      return solicitud;
+    });
+
+    await this.sistema.auditar(
+      idCliente,
+      'solicitud_publicada',
+      'solicitudes_servicio',
+      guardada.id_solicitud,
+    );
+
+    // P2: "Notificar a trabajadores disponibles"
+    await this.notificarTrabajadoresCompatibles(guardada);
+
+    return this.formatearSolicitud(guardada, true);
+  } catch (error) {
+    manejarErrorBd(error, 'La categoría o la zona no existe');
+  }
+}
   // Avisa a los trabajadores aprobados, activos, de esa categoría y zona
   private async notificarTrabajadoresCompatibles(solicitud: SolicitudServicio) {
-    const destinatarios: { id_usuario: number }[] = await this.dataSource.query(
+    const destinatarios: { id_usuario: number }[] = solicitud.id_trabajador_destino
+    ? [{ id_usuario: solicitud.id_trabajador_destino }]
+    : await this.dataSource.query(
       `SELECT p.id_usuario
-         FROM perfiles_trabajador p
-         JOIN usuarios u ON u.id_usuario = p.id_usuario
-        WHERE p.estado_verificacion = 'aprobado' AND u.estado = 'activa'
-          AND p.id_usuario <> $3
-          AND EXISTS (SELECT 1 FROM trabajador_categorias tc
-                       WHERE tc.id_trabajador = p.id_usuario AND tc.id_categoria = $1)
-          AND EXISTS (SELECT 1 FROM trabajador_zonas tz
-                       WHERE tz.id_trabajador = p.id_usuario AND tz.id_zona = $2)
-        LIMIT 200`,
+           FROM perfiles_trabajador p
+           JOIN usuarios u ON u.id_usuario = p.id_usuario
+          WHERE p.estado_verificacion = 'aprobado'
+            AND u.estado = 'activa'
+            AND p.id_usuario <> $3
+            AND EXISTS (
+              SELECT 1 FROM trabajador_categorias tc
+               WHERE tc.id_trabajador = p.id_usuario
+                 AND tc.id_categoria = $1
+            )
+            AND EXISTS (
+              SELECT 1 FROM trabajador_zonas tz
+               WHERE tz.id_trabajador = p.id_usuario
+                 AND tz.id_zona = $2
+            )
+          LIMIT 200`,
       [solicitud.id_categoria, solicitud.id_zona, solicitud.id_cliente],
     );
+
     for (const d of destinatarios) {
       await this.sistema.notificar(
         d.id_usuario,
@@ -154,6 +221,7 @@ export class SolicitudesService {
       `s.id_cliente <> $1`,
       `EXISTS (SELECT 1 FROM trabajador_categorias tc WHERE tc.id_trabajador = $1 AND tc.id_categoria = s.id_categoria)`,
       `EXISTS (SELECT 1 FROM trabajador_zonas tz WHERE tz.id_trabajador = $1 AND tz.id_zona = s.id_zona)`,
+      `(s.id_trabajador_destino IS NULL OR s.id_trabajador_destino = $1)`,
     ];
     if (filtros.id_categoria) {
       params.push(filtros.id_categoria);
@@ -199,6 +267,15 @@ export class SolicitudesService {
     const solicitud = await this.buscarSolicitud(id);
     const esDueno = solicitud.id_cliente === usuario.id_usuario;
     const esSupervisor = usuario.roles.includes('supervisor') || usuario.roles.includes('super_supervisor');
+
+    if (
+      !esDueno &&
+      !esSupervisor &&
+      solicitud.id_trabajador_destino !== null &&
+      solicitud.id_trabajador_destino !== usuario.id_usuario
+    ) {
+      throw new ForbiddenException('Esta solicitud fue dirigida a otro trabajador');
+    }
 
     if (!esDueno && !esSupervisor) {
       const oferto = await this.ofertaRepository.existsBy({
@@ -318,6 +395,36 @@ export class SolicitudesService {
     );
   }
 
+  async rechazarSolicitud(idSolicitud: number, idTrabajador: number) {
+    const solicitud = await this.buscarSolicitud(idSolicitud);
+
+    if (solicitud.estado !== 'abierta') {
+      throw new BadRequestException('La solicitud ya no está abierta');
+    }
+
+    if (solicitud.id_trabajador_destino !== idTrabajador) {
+      throw new ForbiddenException('Esta solicitud no fue dirigida a ti');
+    }
+
+    solicitud.estado = 'rechazada_trabajador';
+    const guardada = await this.solicitudRepository.save(solicitud);
+
+    await this.sistema.auditar(
+      idTrabajador,
+      'solicitud_rechazada_trabajador',
+      'solicitudes_servicio',
+      idSolicitud,
+    );
+
+    await this.sistema.notificar(
+      solicitud.id_cliente,
+      'solicitud_rechazada_trabajador',
+      `El trabajador rechazó tu solicitud #${idSolicitud}.`,
+    );
+
+    return this.formatearSolicitud(guardada, true);
+  }
+
   // ===============================================================
   // OFERTAS
   // ===============================================================
@@ -330,6 +437,17 @@ export class SolicitudesService {
     }
     if (solicitud.id_cliente === idTrabajador) {
       throw new BadRequestException('No puedes ofertar en tu propia solicitud');
+    }
+    const destinatario = solicitud.id_trabajador_destino;
+
+    if (
+      destinatario !== null &&
+      destinatario !== undefined &&
+      destinatario !== idTrabajador
+    ) {
+      throw new ForbiddenException(
+        'Esta solicitud fue dirigida a otro trabajador',
+      );
     }
 
     // RN-18: la cuenta suspendida no puede ofertar

@@ -8,8 +8,11 @@ import {
   Post,
   Put,
   Query,
+  UseInterceptors,
+  UploadedFile,
 } from '@nestjs/common';
 
+import { FileInterceptor } from '@nestjs/platform-express';
 import { TrabajadoresService } from './trabajadores.service';
 import { CrearPerfilTrabajadorDto } from './dto/crear-perfil-trabajador.dto';
 import { ActualizarPerfilTrabajadorDto } from './dto/actualizar-perfil-trabajador.dto';
@@ -41,7 +44,13 @@ export class TrabajadoresController {
   crearPerfil(@CurrentUser('id_usuario') id: number, @Body() dto: CrearPerfilTrabajadorDto) {
     return this.trabajadoresService.crearPerfil(id, dto);
   }
-
+@Post('mi-perfil/foto-perfil')
+@UseInterceptors(FileInterceptor('foto'))
+subirFotoPerfil(
+  @CurrentUser('id_usuario') id: number,
+@UploadedFile() foto: any,) {
+  return this.trabajadoresService.subirFotoPerfil(id, foto);
+}
   @Get('mi-perfil')
   miPerfil(@CurrentUser('id_usuario') id: number) {
     return this.trabajadoresService.obtenerMiPerfil(id);
@@ -94,6 +103,16 @@ export class TrabajadoresController {
     @Body() dto: ActualizarDisponibilidadDto,
   ) {
     return this.trabajadoresService.actualizarDisponibilidad(id, idDisponibilidad, dto);
+  }
+
+  @Roles('trabajador')
+  @Get('mi-perfil/rendimiento')
+  miRendimiento(
+    @CurrentUser('id_usuario') id: number,
+    @Query('desde') desde?: string,
+    @Query('hasta') hasta?: string,
+  ) {
+    return this.trabajadoresService.miRendimiento(id, desde, hasta);
   }
 
   // ================= INSPECCIONES (rutas fijas) =================

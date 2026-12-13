@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, Input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { AuthService } from '../core/auth.service';
@@ -11,7 +11,10 @@ import { UsuariosService } from '../core/usuarios.service';
   selector: 'app-mi-cuenta',
   imports: [ReactiveFormsModule],
   template: `
-    <h1 class="h3 mb-3">Mi cuenta</h1>
+    @if (!compacta) 
+    {
+      <h1 class="h3 mb-3">Mi cuenta</h1>
+    }
 
     <div class="row g-4">
       <div class="col-12 col-lg-7">
@@ -90,6 +93,7 @@ import { UsuariosService } from '../core/usuarios.service';
   `,
 })
 export class MiCuenta {
+  @Input() compacta = false;
   private fb = inject(FormBuilder);
   private api = inject(UsuariosService);
   protected auth = inject(AuthService);
@@ -150,12 +154,14 @@ export class MiCuenta {
   }
 
   activar(rol: 'cliente' | 'trabajador') {
-    this.activando.set(true);
-    this.error.set(null);
+  this.activando.set(true);
+  this.error.set(null);
     this.api.activarFuncion(rol).subscribe({
       next: (r) => {
-        // El token actual todavía no incluye el rol nuevo: hay que volver a entrar
-        this.avisoFuncion.set(`${r.mensaje} ${r.nota}`);
+        // El backend lee los roles de la base de datos en cada petición, así que el cambio
+        // ya vale: solo hay que actualizar la sesión guardada en el navegador.
+        this.auth.actualizarUsuarioLocal({ roles: r.roles });
+        this.avisoFuncion.set(r.mensaje);
         this.activando.set(false);
       },
       error: (e) => {
