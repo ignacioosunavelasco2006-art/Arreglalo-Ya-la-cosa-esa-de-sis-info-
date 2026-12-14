@@ -208,6 +208,16 @@ export const routes: Routes = [
               import('./pages/supervisor/devoluciones').then((m) => m.Devoluciones),
           },
           {
+            path: 'disputas-efectivo',
+            loadComponent: () =>
+              import('./pages/supervisor/disputas-efectivo').then((m) => m.DisputasEfectivo),
+          },
+          {
+            path: 'clasificacion-trabajadores',
+            loadComponent: () =>
+               import('./pages/supervisor/clasificacion-trabajadores').then((m) => m.ClasificacionTrabajadores),
+          },
+          {
             path: 'sanciones',
             loadComponent: () =>
               import('./pages/supervisor/sanciones').then((m) => m.Sanciones),

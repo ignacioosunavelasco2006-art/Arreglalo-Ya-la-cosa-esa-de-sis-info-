@@ -8,6 +8,15 @@ import { PerfilPublico, RendimientoRespuesta, ResultadoBusquedaTrabajadores } fr
 export class TrabajadoresService {
   private http = inject(HttpClient);
 
+    listarParaClasificacion() {
+    return this.http.get<{
+      resultados: {
+        id_usuario: number;
+        nombres: string;
+        apellidos: string;
+      }[];
+    }>(`${API_URL}/trabajadores`);
+  }
   // Perfil público (sin carnet ni documentos)
   perfil(id: number) {
     return this.http.get<PerfilPublico>(`${API_URL}/trabajadores/${id}`);
