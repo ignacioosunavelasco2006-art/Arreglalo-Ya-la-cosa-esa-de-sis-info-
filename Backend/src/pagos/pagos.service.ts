@@ -189,7 +189,7 @@ export class PagosService {
   // ANTICIPO (RF-22, RN-02)
   // ===============================================================
 
-  async registrarAnticipo(idCliente: number, dto: RegistrarAnticipoDto) {
+ async registrarAnticipo(idCliente: number, dto: RegistrarAnticipoDto) {
     const porcentaje = await this.porcentajeAnticipo();
 
     try {
@@ -208,19 +208,48 @@ export class PagosService {
         });
         if (yaPagado) throw new ConflictException('El anticipo ya fue pagado');
 
-        // El monto lo calcula el servidor, nunca el cliente
+        const montoAnticipo = redondear(Number(trabajo.precio_final) * porcentaje);
+        let referencia = dto.referencia_pasarela ?? null;
+
+        if (dto.medio === 'tarjeta') {
+          if (!dto.id_tarjeta) {
+            throw new BadRequestException('Debes seleccionar una tarjeta registrada en el banco');
+          }
+          const tarjetas = await m.query(
+            `SELECT id_tarjeta, banco, numero_enmascarado, saldo
+               FROM tarjetas_banco
+              WHERE id_tarjeta = $1 AND id_usuario = $2 AND activa = true`,
+            [dto.id_tarjeta, idCliente],
+          );
+          const tarjeta = tarjetas[0];
+          if (!tarjeta) {
+            throw new NotFoundException('La tarjeta seleccionada no está registrada en el banco');
+          }
+          if (Number(tarjeta.saldo) < montoAnticipo) {
+            throw new BadRequestException('Saldo insuficiente en la tarjeta seleccionada');
+          }
+          await m.query(
+            `UPDATE tarjetas_banco SET saldo = saldo - $1 WHERE id_tarjeta = $2`,
+            [montoAnticipo, tarjeta.id_tarjeta],
+          );
+          referencia = referencia ?? `${tarjeta.banco} (${tarjeta.numero_enmascarado})`;
+        } else if (dto.medio === 'qr' && !referencia) {
+          referencia = `QR-${trabajo.id_trabajo}-${Date.now()}`;
+        }
+
         const pago = await m.save(
           m.create(Pago, {
             id_trabajo: trabajo.id_trabajo,
             tipo: 'anticipo',
             medio: dto.medio,
-            monto: redondear(Number(trabajo.precio_final) * porcentaje),
+            monto: montoAnticipo,
             comision: 0,
             estado: 'confirmado',
-            referencia_pasarela: dto.referencia_pasarela ?? null,
+            referencia_pasarela: referencia,
           }),
         );
 
+        await m.update(Trabajo, { id_trabajo: trabajo.id_trabajo }, { metodo_pago: dto.medio });
         await this.cambiarEstado(m, trabajo, 'programado', idCliente);
         return { pago, trabajo };
       });
@@ -726,5 +755,14 @@ export class PagosService {
       order: { fecha_solicitud: 'DESC' },
     });
     return devoluciones.map((d) => this.formatearDevolucion(d));
+  }
+  async misTarjetas(idCliente: number) {
+    return this.dataSource.query(
+      `SELECT id_tarjeta, banco, tipo, marca, titular, numero_enmascarado, fecha_expiracion, saldo::float AS saldo
+         FROM tarjetas_banco
+        WHERE id_usuario = $1 AND activa = true
+        ORDER BY id_tarjeta ASC`,
+      [idCliente],
+    );
   }
 }

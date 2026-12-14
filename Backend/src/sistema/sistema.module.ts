@@ -1,10 +1,10 @@
-
 import { Global, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { SistemaController } from './sistema.controller';
 import { SistemaService } from './sistema.service';
 import { CorreoService } from './correo.service';
+import { WhatsappService } from './whatsapp.service';
 
 import { ParametroSistema } from '../entities/parametro-sistema.entity';
 import { Notificacion } from '../entities/notificacion.entity';
@@ -22,7 +22,9 @@ import { Usuario } from '../entities/usuario.entity';
     ]),
   ],
   controllers: [SistemaController],
-  providers: [SistemaService, CorreoService],
-  exports: [SistemaService],
+  providers: [SistemaService, CorreoService, WhatsappService],
+  exports: [SistemaService, WhatsappService],
 })
-export class SistemaModule {}
+export class SistemaModule {
+  
+}

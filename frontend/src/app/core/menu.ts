@@ -1,251 +1,97 @@
-// Qué ve cada rol en la barra de navegación y en el panel de inicio.
-// Para agregar una pantalla: 1) su ruta en app.routes.ts  2) una línea aquí.
-
 export interface ItemMenu {
   ruta: string;
   texto: string;
 }
 
-export interface Acceso {
+export interface AccesoRapido {
   texto: string;
   descripcion: string;
-  ruta?: string; // sin ruta = "Próximamente"
+  ruta: string;
 }
 
 const SUPERVISION: ItemMenu[] = [
   { ruta: '/inicio', texto: 'Inicio' },
   { ruta: '/supervisor/trabajadores', texto: 'Trabajadores' },
+  { ruta: '/supervisor/inspecciones', texto: 'Inspecciones' },
   { ruta: '/supervisor/reclamos', texto: 'Reclamos' },
   { ruta: '/supervisor/devoluciones', texto: 'Devoluciones' },
   { ruta: '/supervisor/disputas-efectivo', texto: 'Disputas de efectivo' },
+  { ruta: '/supervisor/clasificacion-trabajadores', texto: 'Clasificación de trabajadores' },
   { ruta: '/supervisor/sanciones', texto: 'Sanciones' },
   { ruta: '/supervisor/catalogos', texto: 'Catálogos' },
   { ruta: '/supervisor/reportes', texto: 'Reportes' },
   { ruta: '/rendimiento', texto: 'Rendimiento' },
-  {
-    ruta: '/supervisor/clasificacion-trabajadores',
-    texto: 'Clasificación de trabajadores',
-  },
 ];
 
 export const MENU_POR_ROL: Record<string, ItemMenu[]> = {
   cliente: [
     { ruta: '/inicio', texto: 'Inicio' },
-    { ruta: '/trabajadores', texto: 'Buscar trabajadores' },
     { ruta: '/solicitudes', texto: 'Mis solicitudes' },
+    { ruta: '/trabajadores', texto: 'Trabajadores' },
     { ruta: '/trabajos', texto: 'Mis trabajos' },
     { ruta: '/reclamos', texto: 'Mis reclamos' },
-    { ruta: '/catalogos', texto: 'Servicios y zonas' },
-    { ruta: '/mi-cuenta', texto: 'Mi cuenta' },
+    { ruta: '/catalogos', texto: 'Catálogos' },
   ],
-
   trabajador: [
     { ruta: '/inicio', texto: 'Inicio' },
-    { ruta: '/oportunidades', texto: 'Solicitudes' },
+    { ruta: '/mi-perfil', texto: 'Mi perfil' },
+    { ruta: '/oportunidades', texto: 'Oportunidades' },
     { ruta: '/mis-ofertas', texto: 'Mis ofertas' },
     { ruta: '/trabajos', texto: 'Mis trabajos' },
     { ruta: '/calendario', texto: 'Calendario' },
     { ruta: '/rendimiento', texto: 'Rendimiento' },
-    { ruta: '/mi-perfil', texto: 'Mi perfil' },
+    { ruta: '/reclamos-trabajador', texto: 'Reclamos' },
   ],
-
-  inspector: [
-    { ruta: '/inicio', texto: 'Inicio' },
-    { ruta: '/inspector/inspecciones', texto: 'Mis inspecciones' },
-    { ruta: '/mi-cuenta', texto: 'Mi cuenta' },
-  ],
-
-  supervisor: [
-    ...SUPERVISION,
-    { ruta: '/mi-cuenta', texto: 'Mi cuenta' },
-  ],
-
+  supervisor: SUPERVISION,
   super_supervisor: [
     ...SUPERVISION,
     { ruta: '/admin/parametros', texto: 'Parámetros' },
     { ruta: '/admin/usuarios', texto: 'Usuarios' },
     { ruta: '/admin/bitacora', texto: 'Bitácora' },
-    { ruta: '/mi-cuenta', texto: 'Mi cuenta' },
   ],
 };
 
-export const ACCESOS_POR_ROL: Record<string, Acceso[]> = {
+const ACCESOS_SUPERVISION: AccesoRapido[] = [
+  { texto: 'Revisar trabajadores', descripcion: 'Perfiles pendientes de verificación', ruta: '/supervisor/trabajadores' },
+  { texto: 'Inspecciones', descripcion: 'Visitas asignadas y resultados', ruta: '/supervisor/inspecciones' },
+  { texto: 'Reclamos', descripcion: 'Casos abiertos y en revisión', ruta: '/supervisor/reclamos' },
+  { texto: 'Devoluciones', descripcion: 'Solicitudes de reembolso y pagos en disputa', ruta: '/supervisor/devoluciones' },
+  { texto: 'Disputas de efectivo', descripcion: 'Revisa y resuelve disputas de pagos en efectivo', ruta: '/supervisor/disputas-efectivo' },
+  { texto: 'Clasificación de trabajadores', descripcion: 'Consulta la clasificación de los trabajadores', ruta: '/supervisor/clasificacion-trabajadores' },
+  { texto: 'Sanciones e incidentes', descripcion: 'Historial de incidencias y suspensiones', ruta: '/supervisor/sanciones' },
+  { texto: 'Catálogos', descripcion: 'Categorías de servicio y zonas de cobertura', ruta: '/supervisor/catalogos' },
+  { texto: 'Reportes', descripcion: 'Estadísticas, ingresos y exportación CSV', ruta: '/supervisor/reportes' },
+  { texto: 'Rendimiento', descripcion: 'Métricas generales del sistema', ruta: '/rendimiento' },
+];
+
+export const ACCESOS_POR_ROL: Record<string, AccesoRapido[]> = {
   cliente: [
-    {
-      texto: 'Publicar solicitud',
-      descripcion: 'Describe tu problema y recibe ofertas',
-      ruta: '/solicitudes/nueva',
-    },
-    {
-      texto: 'Mis solicitudes',
-      descripcion: 'Revisa las ofertas que recibiste',
-      ruta: '/solicitudes',
-    },
-    {
-      texto: 'Mis trabajos',
-      descripcion: 'Pagos, avances y finalización',
-      ruta: '/trabajos',
-    },
-    {
-      texto: 'Mis reclamos',
-      descripcion: 'Reclamos y devoluciones',
-      ruta: '/reclamos',
-    },
-    {
-      texto: 'Buscar trabajadores',
-      descripcion: 'Encuentra perfiles por servicio y zona',
-      ruta: '/trabajadores',
-    },
+    { texto: 'Nueva solicitud', descripcion: 'Publica un problema para recibir ofertas', ruta: '/solicitudes/nueva' },
+    { texto: 'Mis solicitudes', descripcion: 'Revisa ofertas recibidas y estado', ruta: '/solicitudes' },
+    { texto: 'Explorar trabajadores', descripcion: 'Busca técnicos aprobados por zona y categoría', ruta: '/trabajadores' },
+    { texto: 'Mis trabajos', descripcion: 'Seguimiento, pagos y finalización', ruta: '/trabajos' },
+    { texto: 'Mis reclamos', descripcion: 'Consulta o abre un reclamo sobre un trabajo', ruta: '/reclamos' },
   ],
-
   trabajador: [
-    {
-      texto: 'Mi perfil',
-      descripcion: 'Documentos, habilidades, zonas y datos bancarios',
-      ruta: '/mi-perfil',
-    },
-    {
-      texto: 'Solicitudes disponibles',
-      descripcion: 'Trabajos de tus categorías y zonas',
-      ruta: '/oportunidades',
-    },
-    {
-      texto: 'Mis ofertas',
-      descripcion: 'Seguimiento de lo que ofertaste',
-      ruta: '/mis-ofertas',
-    },
-    {
-      texto: 'Mis trabajos',
-      descripcion: 'Avance, incrementos y cobros',
-      ruta: '/trabajos',
-    },
-    {
-      texto: 'Mi calendario',
-      descripcion: 'Tus trabajos por día y hora',
-      ruta: '/calendario',
-    },
-    {
-      texto: 'Mi rendimiento',
-      descripcion: 'Trabajos realizados, ingresos y calificaciones',
-      ruta: '/rendimiento',
-    },
-    {
-      texto: 'Reclamos',
-      descripcion: 'Reclamos sobre tus trabajos',
-      ruta: '/reclamos-trabajador',
-    },
+    { texto: 'Mi perfil profesional', descripcion: 'Documentos, categorías, zonas y disponibilidad', ruta: '/mi-perfil' },
+    { texto: 'Oportunidades', descripcion: 'Solicitudes abiertas en tus zonas y categorías', ruta: '/oportunidades' },
+    { texto: 'Mis ofertas', descripcion: 'Ofertas enviadas y visitas previas', ruta: '/mis-ofertas' },
+    { texto: 'Mis trabajos', descripcion: 'Trabajos asignados y avance', ruta: '/trabajos' },
+    { texto: 'Calendario', descripcion: 'Agenda semanal de servicios programados', ruta: '/calendario' },
+    { texto: 'Rendimiento', descripcion: 'Trabajos realizados, ingresos y calificaciones', ruta: '/rendimiento' },
   ],
-
-  inspector: [
-    {
-      texto: 'Mis inspecciones',
-      descripcion: 'Visitas asignadas y resultados',
-      ruta: '/inspector/inspecciones',
-    },
-  ],
-
-  supervisor: [
-    {
-      texto: 'Revisión de trabajadores',
-      descripcion: 'Aprobar, observar o rechazar perfiles',
-      ruta: '/supervisor/trabajadores',
-    },
-    {
-      texto: 'Reclamos',
-      descripcion: 'Revisar y resolver casos',
-      ruta: '/supervisor/reclamos',
-    },
-    {
-      texto: 'Devoluciones',
-      descripcion: 'Aprobar y procesar devoluciones',
-      ruta: '/supervisor/devoluciones',
-    },
-
-    {
-      texto: 'Disputas de efectivo',
-      descripcion: 'Revisar y resolver pagos en efectivo en disputa',
-      ruta: '/supervisor/disputas-efectivo',
-    },
-    {
-      texto: 'Incidentes y suspensiones',
-      descripcion: 'Sanciones a trabajadores',
-      ruta: '/supervisor/sanciones',
-    },
-    {
-      texto: 'Categorías y zonas',
-      descripcion: 'Administrar el catálogo',
-      ruta: '/supervisor/catalogos',
-    },
-    {
-      texto: 'Reportes',
-      descripcion: 'Trabajos, ingresos y flujo económico',
-      ruta: '/supervisor/reportes',
-    },
-    {
-      texto: 'Rendimiento',
-      descripcion: 'Indicadores por trabajador',
-      ruta: '/rendimiento',
-    },
-    {
-      texto: 'Clasificación de trabajadores',
-      descripcion: 'Consultar incidentes, reincidencias e historial de evaluaciones',
-      ruta: '/supervisor/clasificacion-trabajadores',
-    },
-  ],
-
+  supervisor: ACCESOS_SUPERVISION,
   super_supervisor: [
-    {
-      texto: 'Parámetros del sistema',
-      descripcion: 'Comisión, anticipo y plazos',
-      ruta: '/admin/parametros',
-    },
-    {
-      texto: 'Usuarios',
-      descripcion: 'Crear supervisores e inspectores',
-      ruta: '/admin/usuarios',
-    },
-    {
-      texto: 'Bitácora',
-      descripcion: 'Quién hizo qué y cuándo',
-      ruta: '/admin/bitacora',
-    },
-    {
-      texto: 'Reportes',
-      descripcion: 'Trabajos, ingresos y flujo económico',
-      ruta: '/supervisor/reportes',
-    },
-    {
-      texto: 'Rendimiento',
-      descripcion: 'Indicadores por trabajador',
-      ruta: '/rendimiento',
-    },
-    {
-      texto: 'Reclamos',
-      descripcion: 'Incluye los casos escalados a ti',
-      ruta: '/supervisor/reclamos',
-    },
-    {
-     texto: 'Disputas de efectivo',
-     descripcion: 'Revisar y resolver pagos en efectivo en disputa',
-     ruta: '/supervisor/disputas-efectivo',
-    },
-    {
-      texto: 'Revisión de trabajadores',
-      descripcion: 'Perfiles pendientes',
-      ruta: '/supervisor/trabajadores',
-    },
-    {
-      texto: 'Clasificación de trabajadores',
-      descripcion: 'Consultar incidentes, reincidencias e historial de evaluaciones',
-      ruta: '/supervisor/clasificacion-trabajadores',
-    },
+    ...ACCESOS_SUPERVISION,
+    { texto: 'Parámetros del sistema', descripcion: 'Comisiones, anticipos, plazos y umbrales', ruta: '/admin/parametros' },
+    { texto: 'Usuarios y supervisores', descripcion: 'Alta de supervisores y gestión de cuentas', ruta: '/admin/usuarios' },
+    { texto: 'Bitácora de auditoría', descripcion: 'Registro de acciones del sistema', ruta: '/admin/bitacora' },
   ],
 };
 
 export const NOMBRE_ROL: Record<string, string> = {
   cliente: 'Cliente',
   trabajador: 'Trabajador',
-  inspector: 'Inspector',
   supervisor: 'Supervisor',
   super_supervisor: 'Super supervisor',
 };

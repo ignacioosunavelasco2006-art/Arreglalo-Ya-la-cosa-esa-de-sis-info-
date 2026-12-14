@@ -4,12 +4,31 @@ import { Injectable, inject } from '@angular/core';
 import { API_URL } from './config';
 import { Pago } from './modelos';
 
+export interface TarjetaBanco {
+  id_tarjeta: number;
+  banco: string;
+  tipo: string;
+  marca: string;
+  titular: string;
+  numero_enmascarado: string;
+  fecha_expiracion: string;
+  saldo: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class PagosService {
   private http = inject(HttpClient);
 
-  anticipo(idTrabajo: number, medio: 'plataforma' | 'qr') {
-    return this.http.post<Pago>(`${API_URL}/pagos/anticipo`, { id_trabajo: idTrabajo, medio });
+  misTarjetas() {
+    return this.http.get<TarjetaBanco[]>(`${API_URL}/pagos/mis-tarjetas`);
+  }
+
+  anticipo(idTrabajo: number, medio: 'plataforma' | 'qr' | 'tarjeta', idTarjeta?: number) {
+    return this.http.post<Pago>(`${API_URL}/pagos/anticipo`, {
+      id_trabajo: idTrabajo,
+      medio,
+      ...(idTarjeta ? { id_tarjeta: idTarjeta } : {}),
+    });
   }
 
   delTrabajo(idTrabajo: number) {

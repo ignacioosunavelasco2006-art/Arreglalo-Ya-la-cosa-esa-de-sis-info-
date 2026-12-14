@@ -75,7 +75,6 @@ Demo2026!
 |---|---|
 | Cliente | \`demo.cliente@arreglalo.test\` |
 | Trabajador | \`demo.trabajador@arreglalo.test\` |
-| Inspector | \`demo.inspector@arreglalo.test\` |
 | Supervisor | \`demo.supervisor@arreglalo.test\` |
 | Super supervisor | \`demo.supervisor2@arreglalo.test\` |
 

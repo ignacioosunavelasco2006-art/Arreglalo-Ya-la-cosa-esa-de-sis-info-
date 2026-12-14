@@ -1,9 +1,8 @@
 import { IsDateString, IsInt } from 'class-validator';
 
-// CU-10 paso 1: 'el supervisor programa fecha e inspector'.
 export class CrearInspeccionDto {
   @IsInt()
-  id_inspector: number;
+  id_supervisor_asignado: number;
 
   @IsDateString()
   fecha_programada: string;

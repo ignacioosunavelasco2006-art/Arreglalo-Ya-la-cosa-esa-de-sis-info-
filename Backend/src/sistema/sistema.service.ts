@@ -17,6 +17,7 @@ import { ActualizarParametroDto } from './dto/actualizar-parametro.dto';
 
 import { Usuario } from '../entities/usuario.entity';
 import { CorreoService } from './correo.service';
+import { WhatsappService } from './whatsapp.service';
 
 // CU-34: "valor fuera de rango, se rechaza".
 // ⚠ AJUSTA las claves a las que tengas en tu tabla parametros_sistema.
@@ -51,66 +52,70 @@ export class SistemaService {
     @InjectRepository(BitacoraAuditoria)
     private readonly auditoriaRepository: Repository<BitacoraAuditoria>,
     @InjectRepository(Usuario)
-private readonly usuarioRepository: Repository<Usuario>,
-
-private readonly correoService: CorreoService,
+    private readonly usuarioRepository: Repository<Usuario>,
+    private readonly correoService: CorreoService,
+    private readonly whatsappService: WhatsappService,
   ) {}
 
   // ---------------------------------------------------------------
   // HELPERS PARA OTROS MÓDULOS (no son endpoints)
   // ---------------------------------------------------------------
 
-  // RF-35: crea una notificación. Un fallo aquí nunca debe romper la operación principal.
-  
-// RF-35: crea una notificación web y envía también un correo.
-async notificar(
-  idUsuario: number,
-  tipo: string,
-  mensaje: string,
-  canal = 'web',
-) {
-  try {
-    // 1. Guardar la notificación en la base de datos.
-    const notificacion = await this.notificacionRepository.save(
-      this.notificacionRepository.create({
-        id_usuario: idUsuario,
-        tipo: tipo.slice(0, 40),
-        mensaje: mensaje.slice(0, 300),
-        canal,
-      }),
-    );
-
-    // 2. Buscar el correo del usuario.
-const usuario = await this.usuarioRepository.findOne({
-  where: { id_usuario: idUsuario },
-  select: {
-    id_usuario: true,
-    correo: true,
-  },
-});
-
-    // 3. Enviar el correo si el usuario tiene una dirección registrada.
-    if (usuario?.correo) {
-      await this.correoService.enviarNotificacion(
-        usuario.correo,
-        `Arreglalo Ya - ${tipo}`,
-        mensaje,
+  // RF-35: crea una notificación web y envía también correo y WhatsApp simulado.
+  async notificar(
+    idUsuario: number,
+    tipo: string,
+    mensaje: string,
+    canal = 'web',
+  ) {
+    try {
+      // 1. Guardar la notificación en la base de datos.
+      const notificacion = await this.notificacionRepository.save(
+        this.notificacionRepository.create({
+          id_usuario: idUsuario,
+          tipo: tipo.slice(0, 40),
+          mensaje: mensaje.slice(0, 300),
+          canal,
+        }),
       );
-    } else {
+
+      // 2. Buscar correo y teléfono del usuario.
+      const usuario = await this.usuarioRepository.findOne({
+        where: { id_usuario: idUsuario },
+        select: {
+          id_usuario: true,
+          nombres: true,
+          correo: true,
+          telefono: true,
+        },
+      });
+
+      // 3. Enviar el correo si el usuario tiene una dirección registrada.
+      if (usuario?.correo) {
+        await this.correoService.enviarNotificacion(
+          usuario.correo,
+          `Arreglalo Ya - ${tipo}`,
+          mensaje,
+        );
+      } else {
+        this.logger.warn(
+          `El usuario ${idUsuario} no tiene un correo disponible.`,
+        );
+      }
+
+      // 4. Enviar notificación simulada por WhatsApp si tiene teléfono.
+      if (usuario?.telefono) {
+        await this.whatsappService.enviarNotificacion(usuario, tipo, mensaje);
+      }
+
+      return notificacion;
+    } catch (error) {
       this.logger.warn(
-        `El usuario ${idUsuario} no tiene un correo disponible.`,
+        `No se pudo notificar al usuario ${idUsuario}: ${error}`,
       );
+      return null;
     }
-
-    return notificacion;
-  } catch (error) {
-    this.logger.warn(
-      `No se pudo notificar al usuario ${idUsuario}: ${error}`,
-    );
-    return null;
   }
-}
-
 
   // RNF-07 / CU-01: deja huella de quién hizo qué y cuándo.
   async auditar(
@@ -259,9 +264,7 @@ const usuario = await this.usuarioRepository.findOne({
     }
   }
 
-  // ---------------------------------------------------------------
-  // NOTIFICACIONES (RF-35): cada usuario solo ve y marca las suyas
-  // ---------------------------------------------------------------
+
 
   obtenerMias(idUsuario: number) {
     return this.notificacionRepository.find({
@@ -269,6 +272,10 @@ const usuario = await this.usuarioRepository.findOne({
       order: { fecha_envio: 'DESC' },
       take: 100,
     });
+  }
+
+  obtenerWhatsappMios(idUsuario: number) {
+    return this.whatsappService.obtenerMios(idUsuario);
   }
 
   async marcarLeida(id: number, idUsuario: number) {
@@ -291,9 +298,7 @@ const usuario = await this.usuarioRepository.findOne({
     return { marcadas: resultado.affected ?? 0 };
   }
 
-  // ---------------------------------------------------------------
-  // BITÁCORA (solo lectura: una auditoría editable no sirve)
-  // ---------------------------------------------------------------
+ 
 
   obtenerAuditoria(filtros: { id_usuario?: number; accion?: string; limite?: number }) {
     const limite = Math.min(Math.max(filtros.limite ?? 200, 1), 1000);

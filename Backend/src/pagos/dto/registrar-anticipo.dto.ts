@@ -5,8 +5,11 @@ export class RegistrarAnticipoDto {
   @IsInt()
   id_trabajo: number;
 
-  @IsIn(['plataforma', 'qr'])
+  @IsIn(['plataforma', 'qr', 'tarjeta'])
   medio: string;
+
+  @IsOptional() @IsInt()
+  id_tarjeta?: number;
 
   @IsOptional() @IsString() @MaxLength(100)
   referencia_pasarela?: string;

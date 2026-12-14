@@ -12,14 +12,13 @@ export interface DatosNuevoStaff {
   correo: string;
   contrasena: string;
   telefono: string;
-  rol: 'supervisor' | 'inspector';
+  rol: 'supervisor';
 }
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
   private http = inject(HttpClient);
 
-  // ---------- Usuarios (supervisión) ----------
   usuarios(rol?: string) {
     return this.http.get<UsuarioLista[]>(`${API_URL}/usuarios`, { params: rol ? { rol } : {} });
   }
@@ -32,7 +31,6 @@ export class AdminService {
     return this.http.patch(`${API_URL}/usuarios/${id}/desactivar`, {});
   }
 
-  // ---------- Parámetros (RF-34) ----------
   parametros() {
     return this.http.get<Parametro[]>(`${API_URL}/sistema/parametros`);
   }
@@ -45,7 +43,6 @@ export class AdminService {
     return this.http.post<Parametro>(`${API_URL}/sistema/parametros`, { clave, valor, descripcion });
   }
 
-  // ---------- Bitácora (solo super supervisor) ----------
   bitacora(filtros: { id_usuario?: number; accion?: string; limite?: number }) {
     const params: Record<string, string | number> = {};
     if (filtros.id_usuario) params['id_usuario'] = filtros.id_usuario;
@@ -54,7 +51,6 @@ export class AdminService {
     return this.http.get<ItemBitacora[]>(`${API_URL}/sistema/bitacora`, { params });
   }
 
-  // ---------- Reportes (RF-31) ----------
   reporte(tipo: TipoReporte, desde: string, hasta: string) {
     return this.http.get<Reporte>(`${API_URL}/reportes/${tipo}`, { params: { desde, hasta } });
   }

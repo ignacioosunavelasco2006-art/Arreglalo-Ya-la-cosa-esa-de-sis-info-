@@ -1,4 +1,5 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -6,16 +7,27 @@ import { Observable, catchError, forkJoin, of } from 'rxjs';
 
 import { AuthService } from '../core/auth.service';
 import { CalificacionesService } from '../core/calificaciones.service';
+import { API_URL } from '../core/config';
 import { mensajeDeError } from '../core/errores';
 import { NOMBRE_MEDIO_PAGO, NOMBRE_TIPO_PAGO } from '../core/estados';
 import { CalificacionRecibida, Finalizacion, Incremento, Pago, Reclamo, TrabajoDetalle } from '../core/modelos';
-import { PagosService } from '../core/pagos.service';
+import { PagosService, TarjetaBanco } from '../core/pagos.service';
 import { ParametrosService } from '../core/parametros.service';
 import { ReclamosService } from '../core/reclamos.service';
 import { TrabajosService } from '../core/trabajos.service';
 import { EstadoBadge } from '../shared/estado-badge';
 
 const ESTADOS_CANCELABLES = ['pendiente_anticipo', 'programado', 'en_camino'];
+
+export interface NotificacionWhatsapp {
+  id_whatsapp: number;
+  telefono: string;
+  tipo: string;
+  mensaje: string;
+  enlace_wa: string;
+  estado: string;
+  fecha_envio: string;
+}
 
 @Component({
   selector: 'app-ver-trabajo',
@@ -30,7 +42,14 @@ const ESTADOS_CANCELABLES = ['pendiente_anticipo', 'programado', 'en_camino'];
     } @else if (trabajo(); as t) {
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 mb-3">
         <h1 class="h3 mb-0">Trabajo #{{ t.id_trabajo }}</h1>
-        <app-estado tipo="trabajo" [valor]="t.estado" />
+        <div class="d-flex align-items-center gap-2">
+          @if (enlaceWhatsappContacto(); as waUrl) {
+            <a [href]="waUrl" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm">
+              WhatsApp {{ esCliente() ? 'al trabajador' : 'al cliente' }}
+            </a>
+          }
+          <app-estado tipo="trabajo" [valor]="t.estado" />
+        </div>
       </div>
 
       @if (mensaje()) { <div class="alert alert-success py-2">{{ mensaje() }}</div> }
@@ -47,13 +66,72 @@ const ESTADOS_CANCELABLES = ['pendiente_anticipo', 'programado', 'en_camino'];
               ({{ porcentajeAnticipo() * 100 }} % del precio final). Se paga a la plataforma, nunca directamente al trabajador:
               el dinero queda protegido y el saldo se libera al trabajador solo cuando tú confirmes el trabajo terminado.
             </p>
-            <form [formGroup]="formAnticipo" (ngSubmit)="pagarAnticipo()" class="d-flex flex-wrap gap-2 align-items-center">
-              <select class="form-select form-select-sm w-auto" formControlName="medio" aria-label="Medio de pago">
-                <option value="plataforma">Pago en la plataforma</option>
-                <option value="qr">QR (simulado)</option>
-              </select>
-              <button class="btn btn-warning btn-sm" type="submit" [disabled]="procesando()">Pagar anticipo</button>
-            </form>
+
+            @if (!pasoPago()) {
+              <form [formGroup]="formAnticipo" (ngSubmit)="iniciarPagoAnticipo()" class="d-flex flex-wrap gap-2 align-items-center">
+                <select class="form-select form-select-sm w-auto" formControlName="medio" aria-label="Medio de pago">
+                  <option value="plataforma">Pago en la plataforma</option>
+                  <option value="qr">Pago por QR</option>
+                  <option value="tarjeta">Pago por tarjeta</option>
+                </select>
+                <button class="btn btn-warning btn-sm" type="submit" [disabled]="procesando()">Pagar</button>
+              </form>
+            }
+
+            @if (pasoPago() === 'qr') {
+              <div class="border rounded bg-light p-3 mt-2 text-center" style="max-width: 22rem;">
+                <p class="small fw-semibold mb-2">Escanea este QR desde tu app bancaria</p>
+                <img [src]="urlQr()" alt="Código QR de pago" width="190" height="190" class="img-thumbnail mb-2" />
+                <div class="small text-muted mb-3">
+                  Monto a transferir: <strong>{{ montoAnticipo() | currency: 'BOB' : 'Bs ' : '1.2-2' }}</strong>
+                </div>
+                <div class="d-flex justify-content-center gap-2">
+                  <button class="btn btn-success btn-sm" type="button" [disabled]="procesando()"
+                          (click)="confirmarPagoQr()">Pagado / Listo</button>
+                  <button class="btn btn-outline-secondary btn-sm" type="button" [disabled]="procesando()"
+                          (click)="cancelarPasoPago()">Cancelar</button>
+                </div>
+              </div>
+            }
+
+            @if (pasoPago() === 'tarjeta') {
+              <div class="border rounded bg-light p-3 mt-2" style="max-width: 28rem;">
+                <p class="small fw-semibold mb-2">Tus tarjetas registradas en el banco</p>
+                @if (cargandoTarjetas()) {
+                  <div class="small text-muted">Consultando tarjetas en el banco...</div>
+                } @else if (tarjetasBanco().length === 0) {
+                  <div class="alert alert-warning py-2 small mb-2">
+                    No tienes tarjetas registradas en el banco vinculadas a tu cuenta.
+                  </div>
+                  <button class="btn btn-outline-secondary btn-sm" type="button" (click)="cancelarPasoPago()">Cancelar</button>
+                } @else {
+                  <div class="list-group mb-3">
+                    @for (tar of tarjetasBanco(); track tar.id_tarjeta) {
+                      <label class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-2" style="cursor: pointer;">
+                        <div class="d-flex align-items-center gap-2">
+                          <input class="form-check-input mt-0" type="radio" name="tarjetaBanco"
+                                 [checked]="tarjetaSeleccionada() === tar.id_tarjeta"
+                                 (change)="tarjetaSeleccionada.set(tar.id_tarjeta)" />
+                          <div>
+                            <div class="small fw-semibold">{{ tar.banco }} · {{ tar.marca }} ({{ tar.tipo }})</div>
+                            <div class="small text-muted">{{ tar.numero_enmascarado }} · Vence {{ tar.fecha_expiracion }}</div>
+                          </div>
+                        </div>
+                        <span class="badge text-bg-light border">Saldo: {{ tar.saldo | currency: 'BOB' : 'Bs ' : '1.2-2' }}</span>
+                      </label>
+                    }
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button class="btn btn-success btn-sm" type="button"
+                            [disabled]="procesando() || !tarjetaSeleccionada()"
+                            (click)="confirmarPagoTarjeta()">Confirmar pago</button>
+                    <button class="btn btn-outline-secondary btn-sm" type="button"
+                            [disabled]="procesando()"
+                            (click)="cancelarPasoPago()">Cancelar</button>
+                  </div>
+                }
+              </div>
+            }
           </div></div>
         }
 
@@ -355,6 +433,28 @@ const ESTADOS_CANCELABLES = ['pendiente_anticipo', 'programado', 'en_camino'];
             }
           </ul>
 
+          <div class="card mt-4 border-success">
+            <div class="card-header bg-success text-white py-2 small fw-semibold">
+              Notificaciones WhatsApp automáticas (Simulador)
+            </div>
+            <ul class="list-group list-group-flush">
+              @for (w of mensajesWhatsapp(); track w.id_whatsapp) {
+                <li class="list-group-item small">
+                  <div class="d-flex justify-content-between text-muted mb-1">
+                    <span>Para: {{ w.telefono }}</span>
+                    <span>{{ w.fecha_envio | date: 'dd/MM HH:mm' }}</span>
+                  </div>
+                  <div style="white-space: pre-line;">{{ w.mensaje }}</div>
+                  <a [href]="w.enlace_wa" target="_blank" rel="noopener noreferrer" class="small text-success">
+                    Abrir en WhatsApp Web &nearr;
+                  </a>
+                </li>
+              } @empty {
+                <li class="list-group-item small text-muted">Aún no hay mensajes de WhatsApp registrados.</li>
+              }
+            </ul>
+          </div>
+
           @if (puedeCancelar()) {
             <div class="mt-4">
               @if (!mostrarCancelar()) {
@@ -391,6 +491,7 @@ const ESTADOS_CANCELABLES = ['pendiente_anticipo', 'programado', 'en_camino'];
 export class VerTrabajo {
   private ruta = inject(ActivatedRoute);
   private fb = inject(FormBuilder);
+  private http = inject(HttpClient);
   private auth = inject(AuthService);
   private api = inject(TrabajosService);
   private pagosApi = inject(PagosService);
@@ -402,6 +503,7 @@ export class VerTrabajo {
 
   trabajo = signal<TrabajoDetalle | null>(null);
   pagos = signal<Pago[]>([]);
+  mensajesWhatsapp = signal<NotificacionWhatsapp[]>([]);
   porcentajeAnticipo = signal(0.25);
   puedeCalificar = signal(false);
   calificacionRecibida = signal<CalificacionRecibida | null>(null);
@@ -416,11 +518,33 @@ export class VerTrabajo {
   mostrarRechazo = signal(false);
   mostrarCancelar = signal(false);
 
+  pasoPago = signal<'qr' | 'tarjeta' | null>(null);
+  tarjetasBanco = signal<TarjetaBanco[]>([]);
+  cargandoTarjetas = signal(false);
+  tarjetaSeleccionada = signal<number | null>(null);
+
   private usuarioId = computed(() => this.auth.usuario()?.id_usuario);
   esCliente = computed(() => this.trabajo()?.id_cliente === this.usuarioId());
   esTrabajador = computed(() => this.trabajo()?.id_trabajador === this.usuarioId());
 
+  enlaceWhatsappContacto = computed(() => {
+    const t = this.trabajo();
+    if (!t) return null;
+    const telRaw = this.esCliente() ? t.trabajador_telefono : t.cliente_telefono;
+    const nombre = this.esCliente() ? t.trabajador_nombre : t.cliente_nombre;
+    if (!telRaw) return null;
+    const limpio = telRaw.replace(/\D/g, '');
+    const numero = limpio.startsWith('591') ? limpio : `591${limpio}`;
+    const texto = `Hola ${nombre ?? ''}, te escribo desde *Arreglalo Ya* por el Trabajo #${t.id_trabajo}.`;
+    return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+  });
+
   montoAnticipo = computed(() => (this.trabajo()?.precio_final ?? 0) * this.porcentajeAnticipo());
+  urlQr = computed(() => {
+    const monto = this.montoAnticipo().toFixed(2);
+    const data = encodeURIComponent(`ArreglaloYa|Trabajo:${this.id}|Monto:Bs${monto}`);
+    return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${data}`;
+  });
   incrementosPendientes = computed<Incremento[]>(
     () => this.trabajo()?.incrementos.filter((i) => i.estado === 'pendiente') ?? [],
   );
@@ -451,7 +575,7 @@ export class VerTrabajo {
       this.pagos().some((p) => p.tipo === 'saldo' && p.estado === 'pendiente'),
   );
 
-  formAnticipo = this.fb.nonNullable.group({ medio: ['plataforma' as 'plataforma' | 'qr'] });
+  formAnticipo = this.fb.nonNullable.group({ medio: ['plataforma' as 'plataforma' | 'qr' | 'tarjeta'] });
   formRechazo = this.fb.nonNullable.group({
     motivo: ['', [Validators.required, Validators.maxLength(300)]],
   });
@@ -484,11 +608,60 @@ export class VerTrabajo {
 
   // ---------------- Acciones ----------------
 
-  pagarAnticipo() {
+  iniciarPagoAnticipo() {
+    const medio = this.formAnticipo.getRawValue().medio;
+    this.error.set(null);
+    this.mensaje.set(null);
+
+    if (medio === 'qr') {
+      this.pasoPago.set('qr');
+      return;
+    }
+
+    if (medio === 'tarjeta') {
+      this.pasoPago.set('tarjeta');
+      this.cargandoTarjetas.set(true);
+      this.pagosApi.misTarjetas().subscribe({
+        next: (lista) => {
+          this.tarjetasBanco.set(lista);
+          this.tarjetaSeleccionada.set(lista[0]?.id_tarjeta ?? null);
+          this.cargandoTarjetas.set(false);
+        },
+        error: (e) => {
+          this.error.set(mensajeDeError(e));
+          this.cargandoTarjetas.set(false);
+        },
+      });
+      return;
+    }
+
     this.ejecutar(
-      this.pagosApi.anticipo(this.id, this.formAnticipo.getRawValue().medio),
+      this.pagosApi.anticipo(this.id, 'plataforma'),
       'Anticipo pagado. El trabajo quedó programado y se avisó al trabajador.',
     );
+  }
+
+  confirmarPagoQr() {
+    this.ejecutar(
+      this.pagosApi.anticipo(this.id, 'qr'),
+      'Pago por QR confirmado. El trabajo quedó programado y se avisó al trabajador.',
+      () => this.pasoPago.set(null),
+    );
+  }
+
+  confirmarPagoTarjeta() {
+    const idTarjeta = this.tarjetaSeleccionada();
+    if (!idTarjeta) return;
+    this.ejecutar(
+      this.pagosApi.anticipo(this.id, 'tarjeta', idTarjeta),
+      'Pago con tarjeta aprobado por el banco. El trabajo quedó programado.',
+      () => this.pasoPago.set(null),
+    );
+  }
+
+  cancelarPasoPago() {
+    this.pasoPago.set(null);
+    this.error.set(null);
   }
 
   responderIncremento(inc: Incremento, aceptar: boolean) {
@@ -600,11 +773,19 @@ export class VerTrabajo {
         this.revisarCalificacion(trabajo);
         this.revisarCalificacionRecibida(trabajo);
         this.revisarReclamo(trabajo);
+        this.cargarWhatsapp();
       },
       error: (e) => {
         this.error.set(mensajeDeError(e));
         this.cargando.set(false);
       },
+    });
+  }
+
+  private cargarWhatsapp() {
+    this.http.get<NotificacionWhatsapp[]>(`${API_URL}/sistema/whatsapp/mios`).subscribe({
+      next: (lista) => this.mensajesWhatsapp.set(lista.slice(0, 5)),
+      error: () => {},
     });
   }
 

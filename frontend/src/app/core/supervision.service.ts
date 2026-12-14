@@ -22,7 +22,6 @@ export interface DatosResolverReclamo {
   nuevo_puntaje?: number;
 }
 
-// Todo lo que hacen supervisor y super supervisor (los endpoints exigen el rol).
 @Injectable({ providedIn: 'root' })
 export class SupervisionService {
   private http = inject(HttpClient);
@@ -44,11 +43,27 @@ export class SupervisionService {
   }
 
   // ---------- Inspecciones (RF-10) ----------
-  programarInspeccion(idTrabajador: number, id_inspector: number, fecha_programada: string) {
+  programarInspeccion(idTrabajador: number, id_supervisor_asignado: number, fecha_programada: string) {
     return this.http.post<Inspeccion>(`${API_URL}/trabajadores/${idTrabajador}/inspecciones`, {
-      id_inspector,
+      id_supervisor_asignado,
       fecha_programada,
     });
+  }
+
+  misInspecciones() {
+    return this.http.get<Inspeccion[]>(`${API_URL}/trabajadores/inspecciones/mias`);
+  }
+
+  registrarResultadoInspeccion(
+    idInspeccion: number,
+    datos: {
+      estado: 'realizada' | 'reprogramada';
+      resultado?: string;
+      costo_transporte?: number;
+      fecha_programada?: string;
+    },
+  ) {
+    return this.http.patch<Inspeccion>(`${API_URL}/trabajadores/inspecciones/${idInspeccion}/resultado`, datos);
   }
 
   reprogramarInspeccion(idInspeccion: number, fecha_programada: string) {
