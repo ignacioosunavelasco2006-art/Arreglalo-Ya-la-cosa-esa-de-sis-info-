@@ -110,6 +110,7 @@ export const routes: Routes = [
           { path: 'reclamos', loadComponent: () => import('./pages/supervisor/reclamos-lista').then((m) => m.ReclamosLista) },
           { path: 'reclamos/:id', loadComponent: () => import('./pages/supervisor/reclamo-caso').then((m) => m.ReclamoCaso) },
           { path: 'devoluciones', loadComponent: () => import('./pages/supervisor/devoluciones').then((m) => m.Devoluciones) },
+          { path: 'disputas-efectivo', loadComponent: () => import('./pages/supervisor/disputas-efectivo').then((m) => m.DisputasEfectivo) },
           { path: 'sanciones', loadComponent: () => import('./pages/supervisor/sanciones').then((m) => m.Sanciones) },
           { path: 'catalogos', loadComponent: () => import('./pages/supervisor/catalogos-admin').then((m) => m.CatalogosAdmin) },
           { path: 'reportes', loadComponent: () => import('./pages/supervisor/reportes').then((m) => m.Reportes) },
