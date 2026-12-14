@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+﻿import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -64,7 +64,7 @@ export interface NotificacionWhatsapp {
             <p class="small mb-2">
               Anticipo: <strong>{{ montoAnticipo() | currency: 'BOB' : 'Bs ' : '1.2-2' }}</strong>
               ({{ porcentajeAnticipo() * 100 }} % del precio final). Se paga a la plataforma, nunca directamente al trabajador:
-              el dinero queda protegido y el saldo se libera al trabajador solo cuando tú confirmes el trabajo terminado.
+              el dinero queda protegido y el saldo se libera al trabajador solo cuando tÃº confirmes el trabajo terminado.
             </p>
 
             @if (!pasoPago()) {
@@ -81,7 +81,7 @@ export interface NotificacionWhatsapp {
             @if (pasoPago() === 'qr') {
               <div class="border rounded bg-light p-3 mt-2 text-center" style="max-width: 22rem;">
                 <p class="small fw-semibold mb-2">Escanea este QR desde tu app bancaria</p>
-                <img [src]="urlQr()" alt="Código QR de pago" width="190" height="190" class="img-thumbnail mb-2" />
+                <img [src]="urlQr()" alt="CÃ³digo QR de pago" width="190" height="190" class="img-thumbnail mb-2" />
                 <div class="small text-muted mb-3">
                   Monto a transferir: <strong>{{ montoAnticipo() | currency: 'BOB' : 'Bs ' : '1.2-2' }}</strong>
                 </div>
@@ -113,8 +113,8 @@ export interface NotificacionWhatsapp {
                                  [checked]="tarjetaSeleccionada() === tar.id_tarjeta"
                                  (change)="tarjetaSeleccionada.set(tar.id_tarjeta)" />
                           <div>
-                            <div class="small fw-semibold">{{ tar.banco }} · {{ tar.marca }} ({{ tar.tipo }})</div>
-                            <div class="small text-muted">{{ tar.numero_enmascarado }} · Vence {{ tar.fecha_expiracion }}</div>
+                            <div class="small fw-semibold">{{ tar.banco }} Â· {{ tar.marca }} ({{ tar.tipo }})</div>
+                            <div class="small text-muted">{{ tar.numero_enmascarado }} Â· Vence {{ tar.fecha_expiracion }}</div>
                           </div>
                         </div>
                         <span class="badge text-bg-light border">Saldo: {{ tar.saldo | currency: 'BOB' : 'Bs ' : '1.2-2' }}</span>
@@ -152,10 +152,10 @@ export interface NotificacionWhatsapp {
 
         @if (finalizacionPendiente(); as fin) {
           <div class="card border-success mb-3"><div class="card-body">
-            <h2 class="h6">El trabajador indica que terminó el trabajo</h2>
+            <h2 class="h6">El trabajador indica que terminÃ³ el trabajo</h2>
             <p class="small">
-              Revisa el resultado. Si estás conforme y confirmas, se cobra el saldo y se paga al trabajador
-              (descontando la comisión de la plataforma). Si no, el trabajo continúa.
+              Revisa el resultado. Si estÃ¡s conforme y confirmas, se cobra el saldo y se paga al trabajador
+              (descontando la comisiÃ³n de la plataforma). Si no, el trabajo continÃºa.
             </p>
 
             @if (!mostrarRechazo()) {
@@ -167,7 +167,7 @@ export interface NotificacionWhatsapp {
               </div>
             } @else {
               <form [formGroup]="formRechazo" (ngSubmit)="rechazarFinalizacion(fin)" novalidate>
-                <label class="form-label small" for="motivo-rechazo">¿Qué falta o qué está mal?</label>
+                <label class="form-label small" for="motivo-rechazo">Â¿QuÃ© falta o quÃ© estÃ¡ mal?</label>
                 <textarea id="motivo-rechazo" rows="2" class="form-control form-control-sm" formControlName="motivo"
                           [class.is-invalid]="formRechazo.controls.motivo.touched && formRechazo.controls.motivo.invalid"></textarea>
                 <div class="invalid-feedback">Indica el motivo.</div>
@@ -187,11 +187,11 @@ export interface NotificacionWhatsapp {
               <div class="row g-2">
                 <div class="col-sm-4">
                   <select class="form-select form-select-sm" formControlName="puntaje" aria-label="Puntaje">
-                    <option [ngValue]="5">★★★★★ Excelente</option>
-                    <option [ngValue]="4">★★★★ Muy bueno</option>
-                    <option [ngValue]="3">★★★ Regular</option>
-                    <option [ngValue]="2">★★ Malo</option>
-                    <option [ngValue]="1">★ Muy malo</option>
+                    <option [ngValue]="5">â˜…â˜…â˜…â˜…â˜… Excelente</option>
+                    <option [ngValue]="4">â˜…â˜…â˜…â˜… Muy bueno</option>
+                    <option [ngValue]="3">â˜…â˜…â˜… Regular</option>
+                    <option [ngValue]="2">â˜…â˜… Malo</option>
+                    <option [ngValue]="1">â˜… Muy malo</option>
                   </select>
                 </div>
                 <div class="col-sm-8">
@@ -199,14 +199,14 @@ export interface NotificacionWhatsapp {
                          placeholder="Comentario (opcional)" maxlength="500" />
                 </div>
               </div>
-              <button class="btn btn-primary btn-sm mt-2" type="submit" [disabled]="procesando()">Enviar calificación</button>
+              <button class="btn btn-primary btn-sm mt-2" type="submit" [disabled]="procesando()">Enviar calificaciÃ³n</button>
             </form>
           </div></div>
         }
 
         @if (esperaEfectivo()) {
           <div class="alert alert-info">
-            Entrega el saldo en <strong>efectivo</strong> al trabajador. Él confirmará en la aplicación que lo recibió.
+            Entrega el saldo en <strong>efectivo</strong> al trabajador. Ã‰l confirmarÃ¡ en la aplicaciÃ³n que lo recibiÃ³.
           </div>
         }
 
@@ -218,13 +218,13 @@ export interface NotificacionWhatsapp {
             </div>
           } @else if (puedeReclamar()) {
             <div class="alert alert-light border small d-flex flex-wrap justify-content-between align-items-center gap-2">
-              <span>¿Hubo problemas? Puedes reclamar hasta el {{ limiteReclamo() | date: 'dd/MM/yyyy HH:mm' }}.</span>
+              <span>Â¿Hubo problemas? Puedes reclamar hasta el {{ limiteReclamo() | date: 'dd/MM/yyyy HH:mm' }}.</span>
               <a class="btn btn-outline-danger btn-sm" routerLink="/reclamos/nuevo" [queryParams]="{ trabajo: t.id_trabajo }">
                 Presentar reclamo
               </a>
             </div>
           } @else if (t.estado === 'terminado') {
-            <div class="alert alert-light border small">El plazo para presentar un reclamo sobre este trabajo ya venció.</div>
+            <div class="alert alert-light border small">El plazo para presentar un reclamo sobre este trabajo ya venciÃ³.</div>
           }
         }
       } @else if (t.estado === 'pendiente_anticipo') {
@@ -257,7 +257,7 @@ export interface NotificacionWhatsapp {
             </div>
           } @else {
             <div class="card mb-3"><div class="card-body">
-              <h2 class="h6">¿Surgió un imprevisto? Pide un incremento</h2>
+              <h2 class="h6">Â¿SurgiÃ³ un imprevisto? Pide un incremento</h2>
               <p class="small text-muted mb-2">
                 No puedes cambiar el precio sin avisar: el cliente debe aceptar el incremento. Si lo rechaza, se mantiene el precio actual.
               </p>
@@ -270,7 +270,7 @@ export interface NotificacionWhatsapp {
                   </div>
                   <div class="col-sm-8">
                     <input class="form-control form-control-sm" formControlName="justificacion" maxlength="500"
-                           placeholder="Justificación (mínimo 10 caracteres)"
+                           placeholder="JustificaciÃ³n (mÃ­nimo 10 caracteres)"
                            [class.is-invalid]="formIncremento.controls.justificacion.touched && formIncremento.controls.justificacion.invalid" />
                   </div>
                 </div>
@@ -282,12 +282,12 @@ export interface NotificacionWhatsapp {
 
         @if (t.estado === 'en_proceso') {
           @if (finalizacionPendiente()) {
-            <div class="alert alert-info">Esperando que el cliente confirme la finalización del trabajo.</div>
+            <div class="alert alert-info">Esperando que el cliente confirme la finalizaciÃ³n del trabajo.</div>
           } @else {
             <div class="card border-success mb-3"><div class="card-body">
-              <h2 class="h6">¿Terminaste el trabajo?</h2>
+              <h2 class="h6">Â¿Terminaste el trabajo?</h2>
               <p class="small text-muted mb-2">
-                El cliente revisará el resultado. Cuando lo confirme se te pagará, descontando la comisión de la plataforma.
+                El cliente revisarÃ¡ el resultado. Cuando lo confirme se te pagarÃ¡, descontando la comisiÃ³n de la plataforma.
               </p>
               <button class="btn btn-success btn-sm" type="button" [disabled]="procesando() || incrementosPendientes().length > 0"
                       (click)="pedirFinalizacion()">Marcar como terminado</button>
@@ -302,13 +302,13 @@ export interface NotificacionWhatsapp {
           <div class="card border-warning mb-3"><div class="card-body">
             <h2 class="h6">Pago en efectivo</h2>
             <p class="small mb-2">
-              El cliente debe entregarte <strong>{{ pago.monto | currency: 'BOB' : 'Bs ' : '1.2-2' }}</strong>. ¿Lo recibiste?
+              El cliente debe entregarte <strong>{{ pago.monto | currency: 'BOB' : 'Bs ' : '1.2-2' }}</strong>. Â¿Lo recibiste?
             </p>
             <div class="d-flex gap-2">
               <button class="btn btn-success btn-sm" type="button" [disabled]="procesando()"
-                      (click)="confirmarEfectivo(pago, true)">Sí, lo recibí</button>
+                      (click)="confirmarEfectivo(pago, true)">SÃ­, lo recibÃ­</button>
               <button class="btn btn-outline-danger btn-sm" type="button" [disabled]="procesando()"
-                      (click)="confirmarEfectivo(pago, false)">No lo recibí</button>
+                      (click)="confirmarEfectivo(pago, false)">No lo recibÃ­</button>
             </div>
             <div class="form-text">Si indicas que no lo recibiste, se abre un caso para un supervisor.</div>
           </div></div>
@@ -317,16 +317,16 @@ export interface NotificacionWhatsapp {
         @if (t.estado === 'terminado') {
           @if (calificacionRecibida(); as cal) {
             <div class="card mb-3"><div class="card-body">
-              <h2 class="h6">Calificación del cliente</h2>
-              <p class="mb-1"><strong>{{ '★'.repeat(cal.puntaje) }}</strong>
-                <span class="text-muted">{{ '★'.repeat(5 - cal.puntaje) }}</span></p>
+              <h2 class="h6">CalificaciÃ³n del cliente</h2>
+              <p class="mb-1"><strong>{{ 'â˜…'.repeat(cal.puntaje) }}</strong>
+                <span class="text-muted">{{ 'â˜…'.repeat(5 - cal.puntaje) }}</span></p>
               @if (cal.comentario) { <p class="small">{{ cal.comentario }}</p> }
               @if (cal.respuesta_trabajador) {
                 <div class="small border-start ps-2 text-muted">Tu respuesta: {{ cal.respuesta_trabajador }}</div>
               } @else {
                 <form [formGroup]="formRespuesta" (ngSubmit)="responderCalificacion(cal)" novalidate>
                   <input class="form-control form-control-sm" formControlName="respuesta" maxlength="500"
-                         placeholder="Responde al comentario (opcional, será público)" />
+                         placeholder="Responde al comentario (opcional, serÃ¡ pÃºblico)" />
                   <button class="btn btn-outline-primary btn-sm mt-2" type="submit" [disabled]="procesando()">Responder</button>
                 </form>
               }
@@ -336,7 +336,7 @@ export interface NotificacionWhatsapp {
           @if (!internaEnviada()) {
             <div class="card mb-3"><div class="card-body">
               <h2 class="h6">Califica al cliente (interno)</h2>
-              <p class="small text-muted mb-2">Solo lo ve el equipo de administración. No aparece en el perfil del cliente.</p>
+              <p class="small text-muted mb-2">Solo lo ve el equipo de administraciÃ³n. No aparece en el perfil del cliente.</p>
               <form [formGroup]="formInterna" (ngSubmit)="calificarCliente()" novalidate>
                 <div class="row g-2">
                   <div class="col-sm-4">
@@ -345,15 +345,15 @@ export interface NotificacionWhatsapp {
                       <option [ngValue]="4">4 - Bueno</option>
                       <option [ngValue]="3">3 - Regular</option>
                       <option [ngValue]="2">2 - Malo</option>
-                      <option [ngValue]="1">1 - Problemático</option>
+                      <option [ngValue]="1">1 - ProblemÃ¡tico</option>
                     </select>
                   </div>
                   <div class="col-sm-8">
                     <input class="form-control form-control-sm" formControlName="nota" maxlength="500"
-                           placeholder="Nota para administración (opcional)" />
+                           placeholder="Nota para administraciÃ³n (opcional)" />
                   </div>
                 </div>
-                <button class="btn btn-outline-secondary btn-sm mt-2" type="submit" [disabled]="procesando()">Guardar calificación interna</button>
+                <button class="btn btn-outline-secondary btn-sm mt-2" type="submit" [disabled]="procesando()">Guardar calificaciÃ³n interna</button>
               </form>
             </div></div>
           }
@@ -367,14 +367,14 @@ export interface NotificacionWhatsapp {
             <dt class="col-sm-4">Trabajador</dt>
             <dd class="col-sm-8"><a [routerLink]="['/trabajadores', t.id_trabajador]">Ver perfil del trabajador</a></dd>
           }
-          <dt class="col-sm-4">Dirección</dt><dd class="col-sm-8">{{ t.direccion_exacta ?? '—' }}</dd>
+          <dt class="col-sm-4">DirecciÃ³n</dt><dd class="col-sm-8">{{ t.direccion_exacta ?? 'â€”' }}</dd>
           <dt class="col-sm-4">Horario programado</dt>
           <dd class="col-sm-8">
             @if (t.fecha_inicio_prog) {
               {{ t.fecha_inicio_prog | date: 'dd/MM/yyyy HH:mm' }} a {{ t.fecha_fin_prog | date: 'dd/MM/yyyy HH:mm' }}
             } @else { Sin horario definido }
           </dd>
-          <dt class="col-sm-4">Método de pago</dt><dd class="col-sm-8">{{ medioPago(t.metodo_pago) }}</dd>
+          <dt class="col-sm-4">MÃ©todo de pago</dt><dd class="col-sm-8">{{ medioPago(t.metodo_pago) }}</dd>
           <dt class="col-sm-4">Precio final</dt>
           <dd class="col-sm-8">{{ t.precio_final | currency: 'BOB' : 'Bs ' : '1.2-2' }}</dd>
           <dt class="col-sm-4">Incrementos aceptados</dt>
@@ -400,7 +400,7 @@ export interface NotificacionWhatsapp {
                     <td>{{ p.fecha_pago | date: 'dd/MM/yy HH:mm' }}</td>
                   </tr>
                 } @empty {
-                  <tr><td colspan="5" class="text-muted text-center">Aún no hay pagos.</td></tr>
+                  <tr><td colspan="5" class="text-muted text-center">AÃºn no hay pagos.</td></tr>
                 }
               </tbody>
             </table>
@@ -435,7 +435,7 @@ export interface NotificacionWhatsapp {
 
           <div class="card mt-4 border-success">
             <div class="card-header bg-success text-white py-2 small fw-semibold">
-              Notificaciones WhatsApp automáticas (Simulador)
+              Notificaciones WhatsApp automÃ¡ticas (Simulador)
             </div>
             <ul class="list-group list-group-flush">
               @for (w of mensajesWhatsapp(); track w.id_whatsapp) {
@@ -450,7 +450,7 @@ export interface NotificacionWhatsapp {
                   </a>
                 </li>
               } @empty {
-                <li class="list-group-item small text-muted">Aún no hay mensajes de WhatsApp registrados.</li>
+                <li class="list-group-item small text-muted">AÃºn no hay mensajes de WhatsApp registrados.</li>
               }
             </ul>
           </div>
@@ -467,8 +467,8 @@ export interface NotificacionWhatsapp {
                   <input id="motivo-cancel" class="form-control form-control-sm" formControlName="motivo" maxlength="300" />
                   @if (esCliente()) {
                     <div class="form-text">
-                      Puedes cancelar hasta 2 horas antes del servicio. Si ya pagaste el anticipo, se te devolverá
-                      en un máximo de 3 días.
+                      Puedes cancelar hasta 2 horas antes del servicio. Si ya pagaste el anticipo, se te devolverÃ¡
+                      en un mÃ¡ximo de 3 dÃ­as.
                     </div>
                   } @else {
                     <div class="form-text text-danger">
@@ -476,7 +476,7 @@ export interface NotificacionWhatsapp {
                     </div>
                   }
                   <div class="d-flex gap-2 mt-2">
-                    <button class="btn btn-danger btn-sm" type="submit" [disabled]="procesando()">Confirmar cancelación</button>
+                    <button class="btn btn-danger btn-sm" type="submit" [disabled]="procesando()">Confirmar cancelaciÃ³n</button>
                     <button class="btn btn-outline-secondary btn-sm" type="button" (click)="mostrarCancelar.set(false)">Volver</button>
                   </div>
                 </form>
@@ -551,7 +551,7 @@ export class VerTrabajo {
   finalizacionPendiente = computed<Finalizacion | undefined>(() =>
     this.trabajo()?.finalizaciones.find((f) => f.estado === 'pendiente'),
   );
-  // RN-07: el cliente puede reclamar hasta N días (7) después del cierre
+  // RN-07: el cliente puede reclamar hasta N dÃ­as (7) despuÃ©s del cierre
   limiteReclamo = computed(() => {
     const cierre = this.trabajo()?.fecha_cierre;
     return cierre ? new Date(new Date(cierre).getTime() + this.diasReclamo() * 86_400_000) : null;
@@ -637,14 +637,14 @@ export class VerTrabajo {
 
     this.ejecutar(
       this.pagosApi.anticipo(this.id, 'plataforma'),
-      'Anticipo pagado. El trabajo quedó programado y se avisó al trabajador.',
+      'Anticipo pagado. El trabajo quedÃ³ programado y se avisÃ³ al trabajador.',
     );
   }
 
   confirmarPagoQr() {
     this.ejecutar(
       this.pagosApi.anticipo(this.id, 'qr'),
-      'Pago por QR confirmado. El trabajo quedó programado y se avisó al trabajador.',
+      'Pago por QR confirmado. El trabajo quedÃ³ programado y se avisÃ³ al trabajador.',
       () => this.pasoPago.set(null),
     );
   }
@@ -654,7 +654,7 @@ export class VerTrabajo {
     if (!idTarjeta) return;
     this.ejecutar(
       this.pagosApi.anticipo(this.id, 'tarjeta', idTarjeta),
-      'Pago con tarjeta aprobado por el banco. El trabajo quedó programado.',
+      'Pago con tarjeta aprobado por el banco. El trabajo quedÃ³ programado.',
       () => this.pasoPago.set(null),
     );
   }
@@ -667,14 +667,14 @@ export class VerTrabajo {
   responderIncremento(inc: Incremento, aceptar: boolean) {
     this.ejecutar(
       this.api.responderIncremento(inc.id_incremento, aceptar),
-      aceptar ? 'Incremento aceptado: el precio total se actualizó.' : 'Incremento rechazado: se mantiene el precio anterior.',
+      aceptar ? 'Incremento aceptado: el precio total se actualizÃ³.' : 'Incremento rechazado: se mantiene el precio anterior.',
     );
   }
 
   confirmarFinalizacion(fin: Finalizacion) {
     this.ejecutar(
       this.api.responderFinalizacion(fin.id_finalizacion, true),
-      'Trabajo confirmado. Se procesó el pago al trabajador.',
+      'Trabajo confirmado. Se procesÃ³ el pago al trabajador.',
     );
   }
 
@@ -685,7 +685,7 @@ export class VerTrabajo {
     }
     this.ejecutar(
       this.api.responderFinalizacion(fin.id_finalizacion, false, this.formRechazo.getRawValue().motivo.trim()),
-      'Rechazaste la finalización: el trabajo continúa.',
+      'Rechazaste la finalizaciÃ³n: el trabajo continÃºa.',
       () => {
         this.mostrarRechazo.set(false);
         this.formRechazo.reset();
@@ -704,7 +704,7 @@ export class VerTrabajo {
     const v = this.formCalificar.getRawValue();
     this.ejecutar(
       this.calificacionesApi.crear(this.id, v.puntaje, v.comentario.trim() || undefined),
-      '¡Gracias por calificar!',
+      'Â¡Gracias por calificar!',
     );
   }
 
@@ -728,14 +728,14 @@ export class VerTrabajo {
   }
 
   pedirFinalizacion() {
-    if (!confirm('¿Confirmas que el trabajo está terminado? El cliente recibirá la solicitud para confirmarlo.')) return;
-    this.ejecutar(this.api.pedirFinalizacion(this.id), 'Solicitud enviada: esperando la confirmación del cliente.');
+    if (!confirm('Â¿Confirmas que el trabajo estÃ¡ terminado? El cliente recibirÃ¡ la solicitud para confirmarlo.')) return;
+    this.ejecutar(this.api.pedirFinalizacion(this.id), 'Solicitud enviada: esperando la confirmaciÃ³n del cliente.');
   }
 
   confirmarEfectivo(pago: Pago, recibido: boolean) {
     this.ejecutar(
       this.pagosApi.confirmarEfectivo(pago.id_pago, recibido),
-      recibido ? 'Pago en efectivo confirmado.' : 'Registramos que no lo recibiste: un supervisor revisará el caso.',
+      recibido ? 'Pago en efectivo confirmado.' : 'Registramos que no lo recibiste: un supervisor revisarÃ¡ el caso.',
     );
   }
 
@@ -749,7 +749,7 @@ export class VerTrabajo {
     const v = this.formInterna.getRawValue();
     this.ejecutar(
       this.calificacionesApi.calificarCliente(this.id, v.puntaje, v.nota.trim() || undefined),
-      'Calificación interna guardada. Solo la ve la administración.',
+      'CalificaciÃ³n interna guardada. Solo la ve la administraciÃ³n.',
       () => this.internaEnviada.set(true),
     );
   }
@@ -760,7 +760,7 @@ export class VerTrabajo {
     forkJoin({
       trabajo: this.api.obtener(this.id),
       pagos: this.pagosApi.delTrabajo(this.id),
-      // Si no se pueden leer los parámetros se usa el 25 % del informe
+      // Si no se pueden leer los parÃ¡metros se usa el 25 % del informe
       anticipo: this.parametros.porcentaje('anticipo', 0.25).pipe(catchError(() => of(0.25))),
       diasReclamo: this.parametros.numero('dias_reclamo', 7).pipe(catchError(() => of(7))),
     }).subscribe({
@@ -789,7 +789,7 @@ export class VerTrabajo {
     });
   }
 
-  // El botón de calificar solo aparece si el trabajo terminó y aún no fue calificado
+  // El botÃ³n de calificar solo aparece si el trabajo terminÃ³ y aÃºn no fue calificado
   private revisarCalificacion(t: TrabajoDetalle) {
     this.puedeCalificar.set(false);
     if (t.estado !== 'terminado' || t.id_cliente !== this.usuarioId()) return;
@@ -799,7 +799,7 @@ export class VerTrabajo {
     });
   }
 
-  // ¿El cliente ya presentó un reclamo sobre este trabajo?
+  // Â¿El cliente ya presentÃ³ un reclamo sobre este trabajo?
   private revisarReclamo(t: TrabajoDetalle) {
     this.reclamoDelTrabajo.set(null);
     if (t.id_cliente !== this.usuarioId() || !['terminado', 'en_reclamo'].includes(t.estado)) return;
@@ -819,7 +819,7 @@ export class VerTrabajo {
     });
   }
 
-  // Ejecuta una acción; si sale bien muestra un mensaje y recarga; si falla muestra el error del servidor
+  // Ejecuta una acciÃ³n; si sale bien muestra un mensaje y recarga; si falla muestra el error del servidor
   private ejecutar(peticion: Observable<unknown>, exito: string, alTerminar?: () => void) {
     this.procesando.set(true);
     this.error.set(null);
