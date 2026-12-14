@@ -99,6 +99,7 @@ export const NOMBRE_MEDIO_PAGO: Record<string, string> = {
   plataforma: 'Plataforma',
   qr: 'QR',
   efectivo: 'Efectivo',
+  tarjeta : 'Tarjeta bancaria'
 };
 
 export const NOMBRE_DIA = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];

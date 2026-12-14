@@ -9,7 +9,7 @@ import { CalificacionesService } from '../core/calificaciones.service';
 import { mensajeDeError } from '../core/errores';
 import { NOMBRE_MEDIO_PAGO, NOMBRE_TIPO_PAGO } from '../core/estados';
 import { CalificacionRecibida, Finalizacion, Incremento, Pago, Reclamo, TrabajoDetalle } from '../core/modelos';
-import { PagosService } from '../core/pagos.service';
+import { PagosService, TarjetaBanco } from '../core/pagos.service';
 import { ParametrosService } from '../core/parametros.service';
 import { ReclamosService } from '../core/reclamos.service';
 import { TrabajosService } from '../core/trabajos.service';
@@ -47,13 +47,72 @@ const ESTADOS_CANCELABLES = ['pendiente_anticipo', 'programado', 'en_camino'];
               ({{ porcentajeAnticipo() * 100 }} % del precio final). Se paga a la plataforma, nunca directamente al trabajador:
               el dinero queda protegido y el saldo se libera al trabajador solo cuando tú confirmes el trabajo terminado.
             </p>
-            <form [formGroup]="formAnticipo" (ngSubmit)="pagarAnticipo()" class="d-flex flex-wrap gap-2 align-items-center">
-              <select class="form-select form-select-sm w-auto" formControlName="medio" aria-label="Medio de pago">
-                <option value="plataforma">Pago en la plataforma</option>
-                <option value="qr">QR (simulado)</option>
-              </select>
-              <button class="btn btn-warning btn-sm" type="submit" [disabled]="procesando()">Pagar anticipo</button>
-            </form>
+
+            @if (!pasoPago()) {
+              <form [formGroup]="formAnticipo" (ngSubmit)="iniciarPagoAnticipo()" class="d-flex flex-wrap gap-2 align-items-center">
+                <select class="form-select form-select-sm w-auto" formControlName="medio" aria-label="Medio de pago">
+                  <option value="plataforma">Pago en la plataforma</option>
+                  <option value="qr">Pago por QR</option>
+                  <option value="tarjeta">Pago por tarjeta</option>
+                </select>
+                <button class="btn btn-warning btn-sm" type="submit" [disabled]="procesando()">Pagar</button>
+              </form>
+            }
+
+            @if (pasoPago() === 'qr') {
+              <div class="border rounded bg-light p-3 mt-2 text-center" style="max-width: 22rem;">
+                <p class="small fw-semibold mb-2">Escanea este QR desde tu app bancaria</p>
+                <img [src]="urlQr()" alt="Código QR de pago" width="190" height="190" class="img-thumbnail mb-2" />
+                <div class="small text-muted mb-3">
+                  Monto a transferir: <strong>{{ montoAnticipo() | currency: 'BOB' : 'Bs ' : '1.2-2' }}</strong>
+                </div>
+                <div class="d-flex justify-content-center gap-2">
+                  <button class="btn btn-success btn-sm" type="button" [disabled]="procesando()"
+                          (click)="confirmarPagoQr()">Pagado / Listo</button>
+                  <button class="btn btn-outline-secondary btn-sm" type="button" [disabled]="procesando()"
+                          (click)="cancelarPasoPago()">Cancelar</button>
+                </div>
+              </div>
+            }
+
+            @if (pasoPago() === 'tarjeta') {
+              <div class="border rounded bg-light p-3 mt-2" style="max-width: 28rem;">
+                <p class="small fw-semibold mb-2">Tus tarjetas registradas en el banco</p>
+                @if (cargandoTarjetas()) {
+                  <div class="small text-muted">Consultando tarjetas en el banco...</div>
+                } @else if (tarjetasBanco().length === 0) {
+                  <div class="alert alert-warning py-2 small mb-2">
+                    No tienes tarjetas registradas en el banco vinculadas a tu cuenta.
+                  </div>
+                  <button class="btn btn-outline-secondary btn-sm" type="button" (click)="cancelarPasoPago()">Cancelar</button>
+                } @else {
+                  <div class="list-group mb-3">
+                    @for (tar of tarjetasBanco(); track tar.id_tarjeta) {
+                      <label class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-2" style="cursor: pointer;">
+                        <div class="d-flex align-items-center gap-2">
+                          <input class="form-check-input mt-0" type="radio" name="tarjetaBanco"
+                                 [checked]="tarjetaSeleccionada() === tar.id_tarjeta"
+                                 (change)="tarjetaSeleccionada.set(tar.id_tarjeta)" />
+                          <div>
+                            <div class="small fw-semibold">{{ tar.banco }} · {{ tar.marca }} ({{ tar.tipo }})</div>
+                            <div class="small text-muted">{{ tar.numero_enmascarado }} · Vence {{ tar.fecha_expiracion }}</div>
+                          </div>
+                        </div>
+                        <span class="badge text-bg-light border">Saldo: {{ tar.saldo | currency: 'BOB' : 'Bs ' : '1.2-2' }}</span>
+                      </label>
+                    }
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button class="btn btn-success btn-sm" type="button"
+                            [disabled]="procesando() || !tarjetaSeleccionada()"
+                            (click)="confirmarPagoTarjeta()">Confirmar pago</button>
+                    <button class="btn btn-outline-secondary btn-sm" type="button"
+                            [disabled]="procesando()"
+                            (click)="cancelarPasoPago()">Cancelar</button>
+                  </div>
+                }
+              </div>
+            }
           </div></div>
         }
 
@@ -416,11 +475,21 @@ export class VerTrabajo {
   mostrarRechazo = signal(false);
   mostrarCancelar = signal(false);
 
+  pasoPago = signal<'qr' | 'tarjeta' | null>(null);
+  tarjetasBanco = signal<TarjetaBanco[]>([]);
+  cargandoTarjetas = signal(false);
+  tarjetaSeleccionada = signal<number | null>(null);
+
   private usuarioId = computed(() => this.auth.usuario()?.id_usuario);
   esCliente = computed(() => this.trabajo()?.id_cliente === this.usuarioId());
   esTrabajador = computed(() => this.trabajo()?.id_trabajador === this.usuarioId());
 
   montoAnticipo = computed(() => (this.trabajo()?.precio_final ?? 0) * this.porcentajeAnticipo());
+  urlQr = computed(() => {
+    const monto = this.montoAnticipo().toFixed(2);
+    const data = encodeURIComponent(`ArreglaloYa|Trabajo:${this.id}|Monto:Bs${monto}`);
+    return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${data}`;
+  });
   incrementosPendientes = computed<Incremento[]>(
     () => this.trabajo()?.incrementos.filter((i) => i.estado === 'pendiente') ?? [],
   );
@@ -451,7 +520,7 @@ export class VerTrabajo {
       this.pagos().some((p) => p.tipo === 'saldo' && p.estado === 'pendiente'),
   );
 
-  formAnticipo = this.fb.nonNullable.group({ medio: ['plataforma' as 'plataforma' | 'qr'] });
+  formAnticipo = this.fb.nonNullable.group({ medio: ['plataforma' as 'plataforma' | 'qr' | 'tarjeta'] });
   formRechazo = this.fb.nonNullable.group({
     motivo: ['', [Validators.required, Validators.maxLength(300)]],
   });
@@ -484,11 +553,60 @@ export class VerTrabajo {
 
   // ---------------- Acciones ----------------
 
-  pagarAnticipo() {
+  iniciarPagoAnticipo() {
+    const medio = this.formAnticipo.getRawValue().medio;
+    this.error.set(null);
+    this.mensaje.set(null);
+
+    if (medio === 'qr') {
+      this.pasoPago.set('qr');
+      return;
+    }
+
+    if (medio === 'tarjeta') {
+      this.pasoPago.set('tarjeta');
+      this.cargandoTarjetas.set(true);
+      this.pagosApi.misTarjetas().subscribe({
+        next: (lista) => {
+          this.tarjetasBanco.set(lista);
+          this.tarjetaSeleccionada.set(lista[0]?.id_tarjeta ?? null);
+          this.cargandoTarjetas.set(false);
+        },
+        error: (e) => {
+          this.error.set(mensajeDeError(e));
+          this.cargandoTarjetas.set(false);
+        },
+      });
+      return;
+    }
+
     this.ejecutar(
-      this.pagosApi.anticipo(this.id, this.formAnticipo.getRawValue().medio),
+      this.pagosApi.anticipo(this.id, 'plataforma'),
       'Anticipo pagado. El trabajo quedó programado y se avisó al trabajador.',
     );
+  }
+
+  confirmarPagoQr() {
+    this.ejecutar(
+      this.pagosApi.anticipo(this.id, 'qr'),
+      'Pago por QR confirmado. El trabajo quedó programado y se avisó al trabajador.',
+      () => this.pasoPago.set(null),
+    );
+  }
+
+  confirmarPagoTarjeta() {
+    const idTarjeta = this.tarjetaSeleccionada();
+    if (!idTarjeta) return;
+    this.ejecutar(
+      this.pagosApi.anticipo(this.id, 'tarjeta', idTarjeta),
+      'Pago con tarjeta aprobado por el banco. El trabajo quedó programado.',
+      () => this.pasoPago.set(null),
+    );
+  }
+
+  cancelarPasoPago() {
+    this.pasoPago.set(null);
+    this.error.set(null);
   }
 
   responderIncremento(inc: Incremento, aceptar: boolean) {
