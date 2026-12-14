@@ -46,6 +46,11 @@ export class PagosController {
   misDevoluciones(@CurrentUser('id_usuario') idCliente: number) {
     return this.pagosService.misDevoluciones(idCliente);
   }
+  @Roles('cliente')
+  @Get('mis-tarjetas')
+  misTarjetas(@CurrentUser('id_usuario') idCliente: number) {
+    return this.pagosService.misTarjetas(idCliente);
+  }
 
   // ---------- Cliente o trabajador del trabajo ----------
 
