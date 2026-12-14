@@ -1,4 +1,5 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -6,6 +7,7 @@ import { Observable, catchError, forkJoin, of } from 'rxjs';
 
 import { AuthService } from '../core/auth.service';
 import { CalificacionesService } from '../core/calificaciones.service';
+import { API_URL } from '../core/config';
 import { mensajeDeError } from '../core/errores';
 import { NOMBRE_MEDIO_PAGO, NOMBRE_TIPO_PAGO } from '../core/estados';
 import { CalificacionRecibida, Finalizacion, Incremento, Pago, Reclamo, TrabajoDetalle } from '../core/modelos';
@@ -16,6 +18,16 @@ import { TrabajosService } from '../core/trabajos.service';
 import { EstadoBadge } from '../shared/estado-badge';
 
 const ESTADOS_CANCELABLES = ['pendiente_anticipo', 'programado', 'en_camino'];
+
+export interface NotificacionWhatsapp {
+  id_whatsapp: number;
+  telefono: string;
+  tipo: string;
+  mensaje: string;
+  enlace_wa: string;
+  estado: string;
+  fecha_envio: string;
+}
 
 @Component({
   selector: 'app-ver-trabajo',
@@ -30,7 +42,14 @@ const ESTADOS_CANCELABLES = ['pendiente_anticipo', 'programado', 'en_camino'];
     } @else if (trabajo(); as t) {
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 mb-3">
         <h1 class="h3 mb-0">Trabajo #{{ t.id_trabajo }}</h1>
-        <app-estado tipo="trabajo" [valor]="t.estado" />
+        <div class="d-flex align-items-center gap-2">
+          @if (enlaceWhatsappContacto(); as waUrl) {
+            <a [href]="waUrl" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm">
+              WhatsApp {{ esCliente() ? 'al trabajador' : 'al cliente' }}
+            </a>
+          }
+          <app-estado tipo="trabajo" [valor]="t.estado" />
+        </div>
       </div>
 
       @if (mensaje()) { <div class="alert alert-success py-2">{{ mensaje() }}</div> }
@@ -414,6 +433,28 @@ const ESTADOS_CANCELABLES = ['pendiente_anticipo', 'programado', 'en_camino'];
             }
           </ul>
 
+          <div class="card mt-4 border-success">
+            <div class="card-header bg-success text-white py-2 small fw-semibold">
+              Notificaciones WhatsApp automáticas (Simulador)
+            </div>
+            <ul class="list-group list-group-flush">
+              @for (w of mensajesWhatsapp(); track w.id_whatsapp) {
+                <li class="list-group-item small">
+                  <div class="d-flex justify-content-between text-muted mb-1">
+                    <span>Para: {{ w.telefono }}</span>
+                    <span>{{ w.fecha_envio | date: 'dd/MM HH:mm' }}</span>
+                  </div>
+                  <div style="white-space: pre-line;">{{ w.mensaje }}</div>
+                  <a [href]="w.enlace_wa" target="_blank" rel="noopener noreferrer" class="small text-success">
+                    Abrir en WhatsApp Web &nearr;
+                  </a>
+                </li>
+              } @empty {
+                <li class="list-group-item small text-muted">Aún no hay mensajes de WhatsApp registrados.</li>
+              }
+            </ul>
+          </div>
+
           @if (puedeCancelar()) {
             <div class="mt-4">
               @if (!mostrarCancelar()) {
@@ -450,6 +491,7 @@ const ESTADOS_CANCELABLES = ['pendiente_anticipo', 'programado', 'en_camino'];
 export class VerTrabajo {
   private ruta = inject(ActivatedRoute);
   private fb = inject(FormBuilder);
+  private http = inject(HttpClient);
   private auth = inject(AuthService);
   private api = inject(TrabajosService);
   private pagosApi = inject(PagosService);
@@ -461,6 +503,7 @@ export class VerTrabajo {
 
   trabajo = signal<TrabajoDetalle | null>(null);
   pagos = signal<Pago[]>([]);
+  mensajesWhatsapp = signal<NotificacionWhatsapp[]>([]);
   porcentajeAnticipo = signal(0.25);
   puedeCalificar = signal(false);
   calificacionRecibida = signal<CalificacionRecibida | null>(null);
@@ -483,6 +526,18 @@ export class VerTrabajo {
   private usuarioId = computed(() => this.auth.usuario()?.id_usuario);
   esCliente = computed(() => this.trabajo()?.id_cliente === this.usuarioId());
   esTrabajador = computed(() => this.trabajo()?.id_trabajador === this.usuarioId());
+
+  enlaceWhatsappContacto = computed(() => {
+    const t = this.trabajo();
+    if (!t) return null;
+    const telRaw = this.esCliente() ? t.trabajador_telefono : t.cliente_telefono;
+    const nombre = this.esCliente() ? t.trabajador_nombre : t.cliente_nombre;
+    if (!telRaw) return null;
+    const limpio = telRaw.replace(/\D/g, '');
+    const numero = limpio.startsWith('591') ? limpio : `591${limpio}`;
+    const texto = `Hola ${nombre ?? ''}, te escribo desde *Arreglalo Ya* por el Trabajo #${t.id_trabajo}.`;
+    return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+  });
 
   montoAnticipo = computed(() => (this.trabajo()?.precio_final ?? 0) * this.porcentajeAnticipo());
   urlQr = computed(() => {
@@ -718,11 +773,19 @@ export class VerTrabajo {
         this.revisarCalificacion(trabajo);
         this.revisarCalificacionRecibida(trabajo);
         this.revisarReclamo(trabajo);
+        this.cargarWhatsapp();
       },
       error: (e) => {
         this.error.set(mensajeDeError(e));
         this.cargando.set(false);
       },
+    });
+  }
+
+  private cargarWhatsapp() {
+    this.http.get<NotificacionWhatsapp[]>(`${API_URL}/sistema/whatsapp/mios`).subscribe({
+      next: (lista) => this.mensajesWhatsapp.set(lista.slice(0, 5)),
+      error: () => {},
     });
   }
 

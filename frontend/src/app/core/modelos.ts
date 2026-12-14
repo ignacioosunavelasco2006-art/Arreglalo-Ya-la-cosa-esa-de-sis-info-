@@ -167,6 +167,10 @@ export interface TrabajoDetalle extends Trabajo {
   historial: CambioEstado[];
   incrementos: Incremento[];
   finalizaciones: Finalizacion[];
+  cliente_nombre: string | null;
+  cliente_telefono: string | null;
+  trabajador_nombre: string | null;
+  trabajador_telefono: string | null;
 }
 
 export interface Pago {

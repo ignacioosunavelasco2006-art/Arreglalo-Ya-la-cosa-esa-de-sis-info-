@@ -2832,5 +2832,15 @@ BEGIN
   WHERE NOT EXISTS (SELECT 1 FROM notificaciones n WHERE n.id_usuario = v_supervisor AND n.mensaje = 'Hay un reclamo de demostración para revisar.');
 END
 $seed$;
+CREATE TABLE IF NOT EXISTS public.notificaciones_whatsapp (
+    id_whatsapp SERIAL PRIMARY KEY,
+    id_usuario integer NOT NULL REFERENCES public.usuarios(id_usuario) ON DELETE CASCADE,
+    telefono character varying(30) NOT NULL,
+    tipo character varying(50) NOT NULL,
+    mensaje text NOT NULL,
+    enlace_wa text NOT NULL,
+    estado character varying(20) NOT NULL DEFAULT 'enviado_simulado',
+    fecha_envio timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
 
 COMMIT;
