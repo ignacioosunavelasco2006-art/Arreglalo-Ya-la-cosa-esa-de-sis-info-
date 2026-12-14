@@ -9,7 +9,6 @@ import { mensajeDeError } from '../../core/errores';
 import { NOMBRE_ROL } from '../../core/menu';
 import { UsuarioLista } from '../../core/modelos';
 
-// RF-34: el super supervisor crea supervisores e inspectores y puede desactivar cuentas.
 @Component({
   selector: 'app-usuarios',
   imports: [DatePipe, FormsModule, ReactiveFormsModule],
@@ -53,12 +52,11 @@ import { UsuarioLista } from '../../core/modelos';
 
       <div class="col-12 col-xl-4">
         <div class="card"><div class="card-body">
-          <h2 class="h5">Crear supervisor o inspector</h2>
+          <h2 class="h5">Crear supervisor</h2>
           <form [formGroup]="form" (ngSubmit)="crear()" novalidate>
             <div class="mb-2">
               <select class="form-select form-select-sm" formControlName="rol" aria-label="Rol">
                 <option value="supervisor">Supervisor</option>
-                <option value="inspector">Inspector</option>
               </select>
             </div>
             <div class="row g-2 mb-2">
@@ -84,7 +82,7 @@ export class UsuariosAdmin {
   private api = inject(AdminService);
   private auth = inject(AuthService);
 
-  roles = ['cliente', 'trabajador', 'inspector', 'supervisor', 'super_supervisor'];
+  roles = ['cliente', 'trabajador', 'supervisor', 'super_supervisor'];
   filtro = signal('');
   usuarios = signal<UsuarioLista[]>([]);
   procesando = signal(false);
@@ -92,7 +90,7 @@ export class UsuariosAdmin {
   mensaje = signal<string | null>(null);
 
   form = this.fb.nonNullable.group({
-    rol: ['supervisor' as 'supervisor' | 'inspector'],
+    rol: ['supervisor' as 'supervisor'],
     nombres: ['', Validators.required],
     apellidos: ['', Validators.required],
     correo: ['', [Validators.required, Validators.email]],

@@ -25,7 +25,7 @@ export class AdministracionController {
 
   // ---------- Incidentes (supervisión) ----------
 
-  @Roles('supervisor', 'super_supervisor', 'inspector')
+  @Roles('supervisor', 'super_supervisor')
   @Post('incidentes')
   registrarIncidente(
     @Body() dto: RegistrarIncidenteDto,

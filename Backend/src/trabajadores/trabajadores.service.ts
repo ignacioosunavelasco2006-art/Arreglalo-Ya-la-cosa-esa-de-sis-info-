@@ -277,8 +277,7 @@ export class TrabajadoresService {
   await writeFile(join(carpeta, nombreArchivo), foto.buffer);
 
   perfil.foto_perfil = `/uploads/fotos-perfil/${nombreArchivo}`;
-
-  const perfilActualizado = await this.perfilRepository.save(perfil);
+    const perfilActualizado = await this.perfilRepository.save(perfil);
 
   return this.formatearPerfil(perfilActualizado);
 }
@@ -300,7 +299,6 @@ export class TrabajadoresService {
     if ((await this.zonaRepository.count({ where: { id_trabajador: idUsuario } })) === 0) {
       faltantes.push('al menos una zona de cobertura');
     }
-    // RF-03: obligatorio para trabajadores
     if (!(await this.usuariosService.tieneDatosBancarios(idUsuario))) {
       faltantes.push('datos bancarios');
     }
@@ -336,14 +334,12 @@ export class TrabajadoresService {
       }),
     );
 
-    // Si ya estaba aprobado/rechazado, subir documentos nuevos reabre la revisión
     if (perfil.estado_verificacion === 'observado') {
       await this.sistema.auditar(idUsuario, 'documento_corregido', 'documentos_trabajador', documento.id_documento);
     }
     return documento;
   }
 
-  // Lo usan el dueño y los supervisores (los controllers lo restringen)
   async obtenerDocumentos(idTrabajador: number) {
     await this.buscarPerfil(idTrabajador);
     return this.documentoRepository.find({
@@ -429,7 +425,6 @@ export class TrabajadoresService {
   async actualizarDisponibilidad(idUsuario: number, idDisponibilidad: number, dto: ActualizarDisponibilidadDto) {
     const bloque = await this.disponibilidadRepository.findOne({ where: { id_disponibilidad: idDisponibilidad } });
     if (!bloque) throw new NotFoundException('Bloque de disponibilidad no encontrado');
-    // Antes cualquiera podía editar el bloque de otro trabajador
     if (bloque.id_trabajador !== idUsuario) throw new ForbiddenException('Ese bloque no es tuyo');
 
     const dia = dto.dia_semana ?? bloque.dia_semana;
@@ -493,7 +488,6 @@ export class TrabajadoresService {
       params,
     );
 
-    // Sin resultados: el front muestra "amplía los filtros" (CU-12 flujo alterno)
     if (filas.length === 0) {
       return { resultados: [], sugerencia: 'Sin resultados: prueba ampliando los filtros.' };
     }
@@ -514,8 +508,8 @@ export class TrabajadoresService {
 
     const resultados = filas.map((f) => ({
       ...f,
-      estado_disponibilidad: f.disponible ? 'disponible' : 'no disponible', // RF-07 / RN-18
-      etiqueta: f.total_calificaciones === 0 ? 'nuevo' : null, // CU-06
+      estado_disponibilidad: f.disponible ? 'disponible' : 'no disponible',
+      etiqueta: f.total_calificaciones === 0 ? 'nuevo' : null,
       categorias: categorias
         .filter((c) => c.id_trabajador === f.id_usuario)
         .map(({ id_categoria, nombre, precio_estimado }) => ({ id_categoria, nombre, precio_estimado })),
@@ -541,7 +535,6 @@ export class TrabajadoresService {
 
     const relaciones = await this.cargarRelaciones(id);
 
-    // Comentarios sin identificar al cliente
     const comentarios = await this.dataSource.query(
       `SELECT puntaje, comentario, respuesta_trabajador, fecha
          FROM calificaciones
@@ -558,7 +551,7 @@ export class TrabajadoresService {
       ...fila,
       estado_disponibilidad: fila.disponible ? 'disponible' : 'no disponible',
       etiqueta: fila.total_calificaciones === 0 ? 'nuevo' : null,
-      ...relaciones,
+            ...relaciones,
       trabajos_completados: n,
       comentarios,
     };
@@ -568,10 +561,14 @@ export class TrabajadoresService {
   // SUPERVISIÓN (RF-09, CU-09)
   // ===============================================================
 
-  // Cola de revisión: por defecto pendientes y observados
   async obtenerCola(estado?: string) {
     const perfiles = await this.perfilRepository.find({
-      where: estado ? { estado_verificacion: estado } : [{ estado_verificacion: 'pendiente' }, { estado_verificacion: 'observado' }],
+      where: estado
+        ? { estado_verificacion: estado }
+        : [
+            { estado_verificacion: 'pendiente' },
+            { estado_verificacion: 'observado' },
+          ],
       order: { fecha_creacion: 'ASC' },
     });
     return perfiles.map((p) => this.formatearPerfil(p));
@@ -596,20 +593,33 @@ export class TrabajadoresService {
     }
 
     if (dto.estado_verificacion === 'aprobado') {
-      const tipos = (await this.documentoRepository.find({ where: { id_trabajador: id } })).map((d) => d.tipo);
+      const tipos = (
+        await this.documentoRepository.find({
+          where: { id_trabajador: id },
+        })
+      ).map((d) => d.tipo);
+
       if (!tipos.includes('carnet') || !tipos.includes('antecedentes')) {
-        throw new BadRequestException('Para aprobar, el trabajador debe tener carnet y antecedentes subidos');
+        throw new BadRequestException(
+          'Para aprobar, el trabajador debe tener carnet y antecedentes subidos',
+        );
       }
-      // RF-03: sin datos bancarios no puede ser aprobado ni recibir pagos
+
       if (!(await this.usuariosService.tieneDatosBancarios(id))) {
-        throw new BadRequestException('El trabajador no registró sus datos bancarios');
+        throw new BadRequestException(
+          'El trabajador no registró sus datos bancarios',
+        );
       }
     }
 
     perfil.estado_verificacion = dto.estado_verificacion;
     perfil.id_supervisor_revisor = idSupervisor;
     perfil.fecha_decision = new Date();
-    perfil.motivo_rechazo = dto.estado_verificacion === 'aprobado' ? null : (dto.motivo_rechazo ?? null);
+    perfil.motivo_rechazo =
+      dto.estado_verificacion === 'aprobado'
+        ? null
+        : (dto.motivo_rechazo ?? null);
+
     const guardado = await this.perfilRepository.save(perfil);
 
     const mensajes: Record<string, string> = {
@@ -617,8 +627,20 @@ export class TrabajadoresService {
       observado: `Tu perfil tiene observaciones: ${dto.motivo_rechazo}`,
       rechazado: `Tu perfil fue rechazado: ${dto.motivo_rechazo}`,
     };
-    await this.sistema.notificar(id, `perfil_${dto.estado_verificacion}`, mensajes[dto.estado_verificacion]);
-    await this.sistema.auditar(idSupervisor, `perfil_${dto.estado_verificacion}`, 'perfiles_trabajador', id, dto.motivo_rechazo ?? null);
+
+    await this.sistema.notificar(
+      id,
+      `perfil_${dto.estado_verificacion}`,
+      mensajes[dto.estado_verificacion],
+    );
+
+    await this.sistema.auditar(
+      idSupervisor,
+      `perfil_${dto.estado_verificacion}`,
+      'perfiles_trabajador',
+      id,
+      dto.motivo_rechazo ?? null,
+    );
 
     return this.formatearPerfil(guardado);
   }
@@ -627,32 +649,62 @@ export class TrabajadoresService {
   // INSPECCIONES (RF-10, CU-10, RN-10)
   // ===============================================================
 
-  async crearInspeccion(idTrabajador: number, dto: CrearInspeccionDto, idSupervisor: number) {
+  async crearInspeccion(
+    idTrabajador: number,
+    dto: CrearInspeccionDto,
+    idSupervisor: number,
+  ) {
     await this.buscarPerfil(idTrabajador);
 
-    const rolesInspector = await this.rolesDe(dto.id_inspector);
-    if (!rolesInspector.includes('inspector')) {
-      throw new BadRequestException('El usuario indicado no tiene el rol de inspector');
+    const rolesSupervisor = await this.rolesDe(dto.id_supervisor_asignado);
+
+    if (
+      !rolesSupervisor.includes('supervisor') &&
+      !rolesSupervisor.includes('super_supervisor')
+    ) {
+      throw new BadRequestException(
+        'El usuario asignado debe tener el rol de supervisor',
+      );
     }
 
     const fecha = this.convertirFecha(dto.fecha_programada);
+
     if (fecha.getTime() < Date.now()) {
-      throw new BadRequestException('La fecha de la inspección debe ser futura');
+      throw new BadRequestException(
+        'La fecha de la inspección debe ser futura',
+      );
     }
 
     const guardada = await this.inspeccionRepository.save(
       this.inspeccionRepository.create({
         id_trabajador: idTrabajador,
         id_supervisor: idSupervisor,
-        id_inspector: dto.id_inspector,
+        id_supervisor_asignado: dto.id_supervisor_asignado,
         fecha_programada: fecha,
       }),
     );
 
     const cuando = fecha.toISOString().slice(0, 16).replace('T', ' ');
-    await this.sistema.notificar(dto.id_inspector, 'inspeccion_asignada', `Tienes una inspección programada para el ${cuando} (trabajador ${idTrabajador}).`);
-    await this.sistema.notificar(idTrabajador, 'inspeccion_programada', `Se programó una visita de inspección para el ${cuando}. El costo de transporte del inspector corre por tu cuenta.`);
-    await this.sistema.auditar(idSupervisor, 'inspeccion_programada', 'inspecciones', guardada.id_inspeccion);
+
+    await this.sistema.notificar(
+      dto.id_supervisor_asignado,
+      'inspeccion_asignada',
+      `Tienes una inspección programada para el ${cuando} (trabajador ${idTrabajador}).`,
+    );
+
+    await this.sistema.notificar(
+      idTrabajador,
+      'inspeccion_programada',
+      `Se programó una visita de inspección para el ${cuando}. El costo de transporte del supervisor corre por tu cuenta.`,
+    );
+
+    await this.sistema.auditar(
+      idSupervisor,
+      'inspeccion_programada',
+      'inspecciones',
+      guardada.id_inspeccion,
+    );
+
     return this.formatearInspeccion(guardada);
   }
 
@@ -661,14 +713,17 @@ export class TrabajadoresService {
       where: { id_trabajador: idTrabajador },
       order: { fecha_programada: 'DESC' },
     });
+
     return inspecciones.map((i) => this.formatearInspeccion(i));
   }
 
-  // Incluye los datos de contacto del trabajador a visitar (el inspector no puede consultar usuarios)
-  async misInspecciones(idInspector: number) {
+  // Inspector: solo ve sus visitas asignadas.
+  // Supervisor y Super Supervisor: pueden ver todas.
+  async misInspecciones(idUsuario: number, puedeVerTodas = false) {
     const filas: any[] = await this.dataSource.query(
-      `SELECT i.id_inspeccion, i.id_trabajador, i.id_supervisor, i.id_inspector,
-              i.fecha_programada, i.estado, i.resultado,
+      `SELECT i.id_inspeccion, i.id_trabajador, i.id_supervisor,
+              i.id_supervisor_asignado, i.fecha_programada,
+              i.estado, i.resultado,
               i.costo_transporte::float AS costo_transporte,
               u.nombres || ' ' || u.apellidos AS trabajador_nombre,
               u.telefono AS trabajador_telefono,
@@ -676,68 +731,153 @@ export class TrabajadoresService {
          FROM inspecciones i
          JOIN usuarios u ON u.id_usuario = i.id_trabajador
          JOIN perfiles_trabajador p ON p.id_usuario = i.id_trabajador
-        WHERE i.id_inspector = $1
+        WHERE ($1::boolean = TRUE OR i.id_supervisor_asignado = $2)
         ORDER BY i.fecha_programada DESC`,
-      [idInspector],
+      [puedeVerTodas, idUsuario],
     );
+
     return filas;
   }
 
-  // El inspector registra el resultado y el costo (o reprograma si el trabajador no estaba)
-  async registrarResultado(idInspeccion: number, dto: RegistrarResultadoDto, idInspector: number) {
+  // Inspector: registra únicamente inspecciones asignadas a su usuario.
+  // Supervisor y Super Supervisor: pueden gestionar todas.
+  async registrarResultado(
+    idInspeccion: number,
+    dto: RegistrarResultadoDto,
+    idUsuario: number,
+    puedeGestionarTodas = false,
+  ) {
     const inspeccion = await this.buscarInspeccion(idInspeccion);
-    if (inspeccion.id_inspector !== idInspector) {
-      throw new ForbiddenException('Esta inspección fue asignada a otro inspector');
+
+    if (
+      !puedeGestionarTodas &&
+      inspeccion.id_supervisor_asignado !== idUsuario
+    ) {
+      throw new ForbiddenException(
+        'Esta inspección fue asignada a otro supervisor',
+      );
     }
+
     if (inspeccion.estado === 'realizada') {
-      throw new BadRequestException('La inspección ya fue registrada como realizada');
+      throw new BadRequestException(
+        'La inspección ya fue registrada como realizada',
+      );
     }
 
     if (dto.estado === 'realizada') {
-      if (!dto.resultado?.trim()) throw new BadRequestException('Debes registrar el resultado de la visita');
-      if (dto.costo_transporte === undefined) throw new BadRequestException('Debes registrar el costo de transporte');
+      if (!dto.resultado?.trim()) {
+        throw new BadRequestException(
+          'Debes registrar el resultado de la visita',
+        );
+      }
+
+      if (dto.costo_transporte === undefined) {
+        throw new BadRequestException(
+          'Debes registrar el costo de transporte',
+        );
+      }
+
       inspeccion.estado = 'realizada';
       inspeccion.resultado = dto.resultado.trim();
       inspeccion.costo_transporte = dto.costo_transporte;
     } else {
-      // CU-10 flujo alterno: el trabajador no está presente, se reprograma
-      if (!dto.fecha_programada) throw new BadRequestException('Indica la nueva fecha para reprogramar');
+      if (!dto.fecha_programada) {
+        throw new BadRequestException(
+          'Indica la nueva fecha para reprogramar',
+        );
+      }
+
       const fecha = this.convertirFecha(dto.fecha_programada);
-      if (fecha.getTime() < Date.now()) throw new BadRequestException('La nueva fecha debe ser futura');
+
+      if (fecha.getTime() < Date.now()) {
+        throw new BadRequestException(
+          'La nueva fecha debe ser futura',
+        );
+      }
+
       inspeccion.estado = 'reprogramada';
       inspeccion.fecha_programada = fecha;
-      if (dto.resultado) inspeccion.resultado = dto.resultado;
+
+      if (dto.resultado) {
+        inspeccion.resultado = dto.resultado;
+      }
     }
 
     const guardada = await this.inspeccionRepository.save(inspeccion);
 
     if (dto.estado === 'realizada') {
-      // RN-10: el costo de la visita lo paga el trabajador. En la v1 el cobro es simulado
-      // (igual que el QR): queda registrado el monto y el trabajador es notificado.
-      await this.sistema.notificar(inspeccion.id_trabajador, 'inspeccion_realizada', `Se realizó tu inspección. Costo de transporte a tu cargo: Bs ${Number(dto.costo_transporte).toFixed(2)}.`);
-      await this.sistema.notificarRol('supervisor', 'inspeccion_realizada', `Inspección ${idInspeccion} realizada: revisa el resultado y decide la aprobación del trabajador ${inspeccion.id_trabajador}.`);
+      await this.sistema.notificar(
+        inspeccion.id_trabajador,
+        'inspeccion_realizada',
+        `Se realizó tu inspección. Costo de transporte a tu cargo: Bs ${Number(dto.costo_transporte).toFixed(2)}.`,
+      );
+
+      await this.sistema.notificarRol(
+        'supervisor',
+        'inspeccion_realizada',
+        `Inspección ${idInspeccion} realizada: revisa el resultado y decide la aprobación del trabajador ${inspeccion.id_trabajador}.`,
+      );
     } else {
-      await this.sistema.notificar(inspeccion.id_trabajador, 'inspeccion_reprogramada', 'Tu inspección fue reprogramada porque no estabas presente.');
+      await this.sistema.notificar(
+        inspeccion.id_trabajador,
+        'inspeccion_reprogramada',
+        'Tu inspección fue reprogramada porque no estabas presente.',
+      );
     }
-    await this.sistema.auditar(idInspector, `inspeccion_${dto.estado}`, 'inspecciones', idInspeccion);
+
+    await this.sistema.auditar(
+      idUsuario,
+      `inspeccion_${dto.estado}`,
+      'inspecciones',
+      idInspeccion,
+    );
+
     return this.formatearInspeccion(guardada);
   }
 
-  async reprogramarInspeccion(idInspeccion: number, dto: ReprogramarInspeccionDto, idSupervisor: number) {
+  async reprogramarInspeccion(
+    idInspeccion: number,
+    dto: ReprogramarInspeccionDto,
+    idSupervisor: number,
+  ) {
     const inspeccion = await this.buscarInspeccion(idInspeccion);
+
     if (inspeccion.estado === 'realizada') {
-      throw new BadRequestException('No se puede reprogramar una inspección realizada');
+      throw new BadRequestException(
+        'No se puede reprogramar una inspección realizada',
+      );
     }
+
     const fecha = this.convertirFecha(dto.fecha_programada);
-    if (fecha.getTime() < Date.now()) throw new BadRequestException('La fecha debe ser futura');
+
+    if (fecha.getTime() < Date.now()) {
+      throw new BadRequestException('La fecha debe ser futura');
+    }
 
     inspeccion.fecha_programada = fecha;
     inspeccion.estado = 'reprogramada';
+
     const guardada = await this.inspeccionRepository.save(inspeccion);
 
-    await this.sistema.notificar(inspeccion.id_inspector, 'inspeccion_reprogramada', 'Una inspección asignada a ti fue reprogramada.');
-    await this.sistema.notificar(inspeccion.id_trabajador, 'inspeccion_reprogramada', 'Tu inspección fue reprogramada.');
-    await this.sistema.auditar(idSupervisor, 'inspeccion_reprogramada', 'inspecciones', idInspeccion);
+    await this.sistema.notificar(
+      inspeccion.id_supervisor_asignado,
+      'inspeccion_reprogramada',
+      'Una inspección asignada a ti fue reprogramada.',
+    );
+
+    await this.sistema.notificar(
+      inspeccion.id_trabajador,
+      'inspeccion_reprogramada',
+      'Tu inspección fue reprogramada.',
+    );
+
+    await this.sistema.auditar(
+      idSupervisor,
+      'inspeccion_reprogramada',
+      'inspecciones',
+      idInspeccion,
+    );
+
     return this.formatearInspeccion(guardada);
   }
 
@@ -746,86 +886,151 @@ export class TrabajadoresService {
   // ===============================================================
 
   private async buscarPerfil(id: number) {
-    const perfil = await this.perfilRepository.findOne({ where: { id_usuario: id } });
+    const perfil = await this.perfilRepository.findOne({
+      where: { id_usuario: id },
+    });
+
     if (!perfil) {
-      throw new NotFoundException('Primero crea tu perfil de trabajador');
+      throw new NotFoundException(
+        'Primero crea tu perfil de trabajador',
+      );
     }
+
     return perfil;
   }
 
   private async buscarInspeccion(id: number) {
-    const inspeccion = await this.inspeccionRepository.findOne({ where: { id_inspeccion: id } });
-    if (!inspeccion) throw new NotFoundException('Inspección no encontrada');
+    const inspeccion = await this.inspeccionRepository.findOne({
+      where: { id_inspeccion: id },
+    });
+
+    if (!inspeccion) {
+      throw new NotFoundException('Inspección no encontrada');
+    }
+
     return inspeccion;
   }
 
   private async rolesDe(idUsuario: number): Promise<string[]> {
     const filas: { nombre: string }[] = await this.dataSource.query(
-      `SELECT r.nombre FROM usuario_roles ur JOIN roles r ON r.id_rol = ur.id_rol WHERE ur.id_usuario = $1`,
+      `SELECT r.nombre
+         FROM usuario_roles ur
+         JOIN roles r ON r.id_rol = ur.id_rol
+        WHERE ur.id_usuario = $1`,
       [idUsuario],
     );
+
     return filas.map((f) => f.nombre);
   }
 
-  // Categorías y zonas con su nombre
   private async cargarRelaciones(idTrabajador: number) {
     const categorias: any[] = await this.dataSource.query(
-      `SELECT tc.id_categoria, c.nombre, tc.precio_estimado::float AS precio_estimado
-         FROM trabajador_categorias tc JOIN categorias_servicio c ON c.id_categoria = tc.id_categoria
-        WHERE tc.id_trabajador = $1 ORDER BY c.nombre`,
+      `SELECT tc.id_categoria, c.nombre,
+              tc.precio_estimado::float AS precio_estimado
+         FROM trabajador_categorias tc
+         JOIN categorias_servicio c ON c.id_categoria = tc.id_categoria
+        WHERE tc.id_trabajador = $1
+        ORDER BY c.nombre`,
       [idTrabajador],
     );
+
     const zonas: any[] = await this.dataSource.query(
       `SELECT tz.id_zona, z.nombre
-         FROM trabajador_zonas tz JOIN zonas z ON z.id_zona = tz.id_zona
-        WHERE tz.id_trabajador = $1 ORDER BY z.nombre`,
+         FROM trabajador_zonas tz
+         JOIN zonas z ON z.id_zona = tz.id_zona
+        WHERE tz.id_trabajador = $1
+        ORDER BY z.nombre`,
       [idTrabajador],
     );
+
     return { categorias, zonas };
   }
 
   private validarHorario(dia: number, inicio: string, fin: string) {
     if (!Number.isInteger(dia) || dia < 1 || dia > 7) {
-      throw new BadRequestException('dia_semana debe estar entre 1 (lunes) y 7 (domingo)');
+      throw new BadRequestException(
+        'dia_semana debe estar entre 1 (lunes) y 7 (domingo)',
+      );
     }
+
     if (!REGEX_HORA.test(inicio) || !REGEX_HORA.test(fin)) {
-      throw new BadRequestException('Las horas deben tener formato HH:MM');
+      throw new BadRequestException(
+        'Las horas deben tener formato HH:MM',
+      );
     }
-    if (fin <= inicio) throw new BadRequestException('hora_fin debe ser mayor que hora_inicio');
+
+    if (fin <= inicio) {
+      throw new BadRequestException(
+        'hora_fin debe ser mayor que hora_inicio',
+      );
+    }
   }
 
-  private async verificarTraslape(idTrabajador: number, dia: number, inicio: string, fin: string, excluirId?: number) {
+  private async verificarTraslape(
+    idTrabajador: number,
+    dia: number,
+    inicio: string,
+    fin: string,
+    excluirId?: number,
+  ) {
     const bloques = await this.disponibilidadRepository.find({
-      where: { id_trabajador: idTrabajador, dia_semana: dia },
+      where: {
+        id_trabajador: idTrabajador,
+        dia_semana: dia,
+      },
     });
+
     const hayTraslape = bloques.some(
       (b) =>
         b.id_disponibilidad !== excluirId &&
         inicio < b.hora_fin.substring(0, 5) &&
         fin > b.hora_inicio.substring(0, 5),
     );
-    if (hayTraslape) throw new ConflictException('El horario se traslapa con otro bloque del mismo día');
+
+    if (hayTraslape) {
+      throw new ConflictException(
+        'El horario se traslapa con otro bloque del mismo día',
+      );
+    }
   }
 
   private convertirFecha(valor: string) {
     const fecha = new Date(valor);
-    if (isNaN(fecha.getTime())) throw new BadRequestException('La fecha no tiene un formato válido');
+
+    if (isNaN(fecha.getTime())) {
+      throw new BadRequestException(
+        'La fecha no tiene un formato válido',
+      );
+    }
+
     return fecha;
   }
 
   private formatearPerfil(perfil: PerfilTrabajador) {
-    return { ...perfil, calificacion_promedio: Number(perfil.calificacion_promedio) };
+    return {
+      ...perfil,
+      calificacion_promedio: Number(perfil.calificacion_promedio),
+    };
   }
 
   private formatearInspeccion(i: Inspeccion) {
     return {
       ...i,
-      costo_transporte: i.costo_transporte === null || i.costo_transporte === undefined ? null : Number(i.costo_transporte),
+      costo_transporte:
+        i.costo_transporte === null || i.costo_transporte === undefined
+          ? null
+          : Number(i.costo_transporte),
     };
   }
 
-  private lanzarSiClaveForanea(error: unknown, mensaje: string): never {
-    if ((error as { code?: string }).code === '23503') throw new BadRequestException(mensaje);
+  private lanzarSiClaveForanea(
+    error: unknown,
+    mensaje: string,
+  ): never {
+    if ((error as { code?: string }).code === '23503') {
+      throw new BadRequestException(mensaje);
+    }
+
     throw error;
   }
 }

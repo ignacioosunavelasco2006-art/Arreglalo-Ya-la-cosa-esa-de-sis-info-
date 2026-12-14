@@ -13,7 +13,6 @@ import { mapaNombres } from '../../core/nombres';
 import { SupervisionService } from '../../core/supervision.service';
 import { EstadoBadge } from '../../shared/estado-badge';
 
-// RF-09 y RF-10: el supervisor revisa documentos, programa inspecciones y decide.
 @Component({
   selector: 'app-trabajador-revision',
   imports: [RouterLink, DatePipe, CurrencyPipe, ReactiveFormsModule, EstadoBadge],
@@ -35,7 +34,6 @@ import { EstadoBadge } from '../../shared/estado-badge';
 
       <div class="row g-4">
         <div class="col-12 col-lg-7">
-          <!-- Datos -->
           <div class="card mb-3"><div class="card-body">
             <h2 class="h5">Datos</h2>
             <dl class="row small mb-0">
@@ -69,7 +67,6 @@ import { EstadoBadge } from '../../shared/estado-badge';
             </dl>
           </div></div>
 
-          <!-- Documentos -->
           <div class="card mb-3"><div class="card-body">
             <h2 class="h5">Documentos</h2>
             <ul class="list-group">
@@ -92,10 +89,9 @@ import { EstadoBadge } from '../../shared/estado-badge';
             </div>
           </div></div>
 
-          <!-- Inspecciones -->
           <div class="card"><div class="card-body">
             <h2 class="h5">Inspecciones</h2>
-            <p class="small text-muted">El costo del transporte del inspector lo paga el trabajador.</p>
+            <p class="small text-muted">El costo del transporte del supervisor lo paga el trabajador.</p>
 
             @for (i of d.inspecciones; track i.id_inspeccion) {
               <div class="border rounded p-2 mb-2 small">
@@ -103,7 +99,7 @@ import { EstadoBadge } from '../../shared/estado-badge';
                   <strong>{{ i.fecha_programada | date: 'dd/MM/yyyy HH:mm' }}</strong>
                   <span class="badge text-bg-secondary">{{ i.estado }}</span>
                 </div>
-                <div>Inspector: {{ nombre(i.id_inspector) }}</div>
+                <div>Supervisor asignado: {{ nombre(i.id_supervisor_asignado) }}</div>
                 @if (i.resultado) { <div>Resultado: {{ i.resultado }}</div> }
                 @if (i.costo_transporte !== null) {
                   <div>Costo de transporte: {{ i.costo_transporte | currency: 'BOB' : 'Bs ' : '1.2-2' }}</div>
@@ -126,9 +122,9 @@ import { EstadoBadge } from '../../shared/estado-badge';
 
             <form [formGroup]="formInspeccion" (ngSubmit)="programar()" class="row g-2 mt-1" novalidate>
               <div class="col-sm-5">
-                <select class="form-select form-select-sm" formControlName="id_inspector" aria-label="Inspector">
-                  <option [ngValue]="0">Inspector...</option>
-                  @for (u of inspectores(); track u.id_usuario) {
+                <select class="form-select form-select-sm" formControlName="id_supervisor_asignado" aria-label="Supervisor">
+                  <option [ngValue]="0">Supervisor...</option>
+                  @for (u of supervisores(); track u.id_usuario) {
                     <option [ngValue]="u.id_usuario">{{ u.nombres }} {{ u.apellidos }}</option>
                   }
                 </select>
@@ -140,13 +136,12 @@ import { EstadoBadge } from '../../shared/estado-badge';
                 <button class="btn btn-outline-primary btn-sm w-100" type="submit" [disabled]="procesando()">Programar</button>
               </div>
             </form>
-            @if (inspectores().length === 0) {
-              <div class="form-text">No hay inspectores: créalos en Super supervisor → Usuarios.</div>
+            @if (supervisores().length === 0) {
+              <div class="form-text">No hay supervisores: créalos en Super supervisor → Usuarios.</div>
             }
           </div></div>
         </div>
 
-        <!-- Decisión -->
         <div class="col-12 col-lg-5">
           <div class="card border-primary"><div class="card-body">
             <h2 class="h5">Decisión</h2>
@@ -204,13 +199,17 @@ export class TrabajadorRevision {
 
   private nombres = computed(() => mapaNombres(this.usuarios()));
   usuario = computed(() => this.usuarios().find((u) => u.id_usuario === this.id));
-  inspectores = computed(() => this.usuarios().filter((u) => u.roles.includes('inspector') && u.estado !== 'eliminada'));
+  supervisores = computed(() =>
+    this.usuarios().filter(
+      (u) => (u.roles.includes('supervisor') || u.roles.includes('super_supervisor')) && u.estado !== 'eliminada',
+    ),
+  );
 
   formDecision = this.fb.nonNullable.group({
     estado: ['aprobado' as 'aprobado' | 'observado' | 'rechazado'],
     motivo: [''],
   });
-  formInspeccion = this.fb.nonNullable.group({ id_inspector: [0], fecha: [''] });
+  formInspeccion = this.fb.nonNullable.group({ id_supervisor_asignado: [0], fecha: [''] });
   formReprogramar = this.fb.nonNullable.group({ fecha: ['', Validators.required] });
 
   constructor() {
@@ -250,14 +249,14 @@ export class TrabajadorRevision {
 
   programar() {
     const v = this.formInspeccion.getRawValue();
-    if (!v.id_inspector || !v.fecha) {
-      this.error.set('Elige el inspector y la fecha de la visita.');
+    if (!v.id_supervisor_asignado || !v.fecha) {
+      this.error.set('Elige el supervisor y la fecha de la visita.');
       return;
     }
     this.ejecutar(
-      this.api.programarInspeccion(this.id, v.id_inspector, new Date(v.fecha).toISOString()),
-      'Inspección programada: se avisó al inspector y al trabajador.',
-      () => this.formInspeccion.reset({ id_inspector: 0, fecha: '' }),
+      this.api.programarInspeccion(this.id, v.id_supervisor_asignado, new Date(v.fecha).toISOString()),
+      'Inspección programada: se avisó al supervisor y al trabajador.',
+      () => this.formInspeccion.reset({ id_supervisor_asignado: 0, fecha: '' }),
     );
   }
 

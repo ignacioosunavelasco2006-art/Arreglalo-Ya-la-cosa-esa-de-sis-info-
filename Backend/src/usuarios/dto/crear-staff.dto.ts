@@ -17,6 +17,6 @@ export class CrearStaffDto {
   @IsString() @MaxLength(20)
   telefono: string;
 
-  @IsIn(['supervisor', 'inspector'])
-  rol: 'supervisor' | 'inspector';
+ @IsIn(['supervisor'])
+  rol: 'supervisor';
 }
