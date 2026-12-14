@@ -64,6 +64,11 @@ export class SistemaController {
     return this.sistemaService.obtenerMias(idUsuario);
   }
 
+  @Get('whatsapp/mios')
+  misWhatsapp(@CurrentUser('id_usuario') idUsuario: number) {
+    return this.sistemaService.obtenerWhatsappMios(idUsuario);
+  }
+
   @Patch('notificaciones/leer-todas')
   leerTodas(@CurrentUser('id_usuario') idUsuario: number) {
     return this.sistemaService.marcarTodasLeidas(idUsuario);

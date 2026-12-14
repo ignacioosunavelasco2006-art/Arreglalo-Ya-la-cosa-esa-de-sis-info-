@@ -1,4 +1,3 @@
-
 import {
   Injectable,
   BadRequestException,
@@ -464,6 +463,17 @@ export class TrabajosService {
         }),
       ]);
 
+    const participantes: { id_usuario: number; nombres: string; apellidos: string; telefono: string }[] =
+      await this.dataSource.query(
+        `SELECT id_usuario, nombres, apellidos, telefono
+           FROM usuarios
+          WHERE id_usuario IN ($1, $2)`,
+        [trabajo.id_cliente, trabajo.id_trabajador],
+      );
+
+    const cliente = participantes.find((p) => p.id_usuario === trabajo.id_cliente);
+    const trabajador = participantes.find((p) => p.id_usuario === trabajo.id_trabajador);
+
     return {
       ...this.formatearTrabajo(trabajo),
       total_incrementos: vista ? Number(vista.total_incrementos) : 0,
@@ -477,6 +487,11 @@ export class TrabajosService {
       // Información de urgencia
       es_urgente: solicitud?.es_urgente ?? false,
       motivo_urgencia: solicitud?.motivo_urgencia ?? null,
+
+      cliente_nombre: cliente ? `${cliente.nombres} ${cliente.apellidos}` : null,
+      cliente_telefono: cliente?.telefono ?? null,
+      trabajador_nombre: trabajador ? `${trabajador.nombres} ${trabajador.apellidos}` : null,
+      trabajador_telefono: trabajador?.telefono ?? null,
 
       historial,
       incrementos: incrementos.map((i) => this.formatearIncremento(i)),
