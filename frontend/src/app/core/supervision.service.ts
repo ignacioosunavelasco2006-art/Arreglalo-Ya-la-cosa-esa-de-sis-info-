@@ -8,6 +8,7 @@ import {
   Devolucion,
   Incidente,
   Inspeccion,
+  Pago,
   PerfilEnCola,
   Reclamo,
   Suspension,
@@ -93,6 +94,17 @@ export class SupervisionService {
     return this.http.patch(`${API_URL}/pagos/devoluciones/${id}/procesar`, {});
   }
 
+    // ---------- Disputas de efectivo ----------
+  disputasEfectivo() {
+    return this.http.get<Pago[]>(`${API_URL}/pagos/disputas`);
+  }
+
+  resolverDisputaEfectivo(idPago: number, recibido: boolean, motivo: string) {
+    return this.http.patch<Pago>(`${API_URL}/pagos/${idPago}/disputa`, {
+      recibido,
+      motivo,
+    });
+  }
   // ---------- Incidentes y suspensiones (RF-08) ----------
   incidentes(idTrabajador?: number) {
     return this.http.get<Incidente[]>(`${API_URL}/administracion/incidentes`, {
