@@ -2885,4 +2885,47 @@ VALUES
 (1, 'Banco Unión', 'Credito', 'Mastercard',
  'Usuario Prueba', '**** **** **** 5678', '08/2029', 3000.00);
 
+-- =====================================================
+-- TABLA: HISTORIAL DE CLASIFICACION DE TRABAJADORES
+-- =====================================================
+
+CREATE TABLE IF NOT EXISTS public.incidente_clasificacion_historial (
+    id_historial INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_trabajador INTEGER NOT NULL,
+    puntaje INTEGER NOT NULL DEFAULT 0,
+    clasificacion VARCHAR(20) NOT NULL,
+    es_reincidente BOOLEAN NOT NULL DEFAULT FALSE,
+    cantidad_incidentes INTEGER NOT NULL DEFAULT 0,
+    periodo_dias INTEGER NOT NULL DEFAULT 90,
+    id_usuario_evaluador INTEGER,
+    fecha_evaluacion TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_clasificacion_historial_trabajador
+        FOREIGN KEY (id_trabajador)
+        REFERENCES public.usuarios(id_usuario)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_clasificacion_historial_evaluador
+        FOREIGN KEY (id_usuario_evaluador)
+        REFERENCES public.usuarios(id_usuario)
+        ON DELETE SET NULL,
+
+    CONSTRAINT chk_clasificacion_historial_clasificacion
+        CHECK (clasificacion IN ('normal', 'observacion', 'reincidente', 'critico')),
+
+    CONSTRAINT chk_clasificacion_historial_valores
+        CHECK (puntaje >= 0 AND cantidad_incidentes >= 0 AND periodo_dias > 0)
+);
+
+CREATE INDEX IF NOT EXISTS idx_clasificacion_historial_trabajador_fecha
+ON public.incidente_clasificacion_historial(id_trabajador, fecha_evaluacion DESC);
+
+-- Permitir pagos mediante tarjeta
+ALTER TABLE public.pagos
+    DROP CONSTRAINT IF EXISTS pagos_medio_check;
+
+ALTER TABLE public.pagos
+    ADD CONSTRAINT pagos_medio_check
+    CHECK (medio IN ('plataforma', 'qr', 'efectivo', 'tarjeta'));
+
 COMMIT;
