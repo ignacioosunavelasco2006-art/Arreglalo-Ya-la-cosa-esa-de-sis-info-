@@ -102,7 +102,20 @@ function horarioValido(grupo: AbstractControl): ValidationErrors | null {
                 <div class="d-flex justify-content-between align-items-start mb-2">
                   <div>
                     @if (o.trabajador; as t) {
-                      <a [routerLink]="['/trabajadores', t.id_usuario]" class="fw-bold">{{ t.nombre ?? 'Trabajador' }}</a>
+                      <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <a [routerLink]="['/trabajadores', t.id_usuario]" class="fw-bold">{{ t.nombre ?? 'Trabajador' }}</a>
+                        @if (t.insignia) {
+                          <span
+                            class="rounded-circle d-inline-block"
+                            [class.bg-success]="t.insignia === 'principiante'"
+                            [class.bg-primary]="t.insignia === 'experto'"
+                            style="width: 12px; height: 12px; flex-shrink: 0;"
+                          ></span>
+                          <span class="small">
+                            {{ t.insignia === 'experto' ? 'Experto' : 'Principiante' }}
+                          </span>
+                        }
+                      </div>
                       <div class="small text-muted">
                         @if (t.etiqueta === 'nuevo') {
                           <span class="badge text-bg-info">Nuevo</span>
@@ -110,6 +123,7 @@ function horarioValido(grupo: AbstractControl): ValidationErrors | null {
                           ★ {{ t.calificacion_promedio }} ({{ t.total_calificaciones }})
                         }
                         · {{ t.anios_experiencia }} año(s) de experiencia
+                        · {{ t.trabajos_completados }} trabajo(s) completado(s)
                       </div>
                     }
                   </div>

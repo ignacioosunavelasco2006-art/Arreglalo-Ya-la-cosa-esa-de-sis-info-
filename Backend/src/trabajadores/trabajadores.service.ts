@@ -108,9 +108,10 @@ export class TrabajadoresService {
   // Vista privada completa (el trabajador ve su estado y el motivo si fue observado)
   async obtenerMiPerfil(idUsuario: number) {
     const perfil = await this.buscarPerfil(idUsuario);
-    const { insignia } = await this.obtenerInsignia(idUsuario, perfil.estado_verificacion);
+    const { insignia, trabajos_completados } = await this.obtenerInsignia(idUsuario, perfil.estado_verificacion);
     return {
       ...this.formatearPerfil(perfil), insignia, 
+      trabajos_completados, 
       ...(await this.cargarRelaciones(idUsuario)),
       documentos: await this.obtenerDocumentos(idUsuario),
       tiene_datos_bancarios: await this.usuariosService.tieneDatosBancarios(idUsuario),

@@ -87,6 +87,8 @@ export interface NuevaSolicitud {
 }
 
 export interface ResumenTrabajador {
+  trabajos_completados: number;
+  insignia: 'principiante' | 'experto' | null;
   id_usuario: number;
   nombre: string | null;
   calificacion_promedio: number;
@@ -217,6 +219,8 @@ export interface PerfilPublico {
 }
 
 export interface TrabajadorBusqueda {
+  trabajos_completados: number;
+  insignia: 'principiante' | 'experto' | null;
   id_usuario: number;
   nombres: string;
   apellidos: string;
@@ -261,6 +265,7 @@ export interface DocumentoTrabajador {
 }
 
 export interface PerfilPrivado {
+  trabajos_completados: number;
   id_usuario: number;
   carnet_identidad: string;
   descripcion: string | null;

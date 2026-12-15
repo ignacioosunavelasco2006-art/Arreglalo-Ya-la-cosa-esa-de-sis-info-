@@ -153,21 +153,28 @@ import { MiCuenta } from '../mi-cuenta';
         @if (!cargando()) 
         {
           <app-mi-cuenta [compacta]="true" /> 
-                    @if (perfil()?.insignia; as ins) {
-            <div class="card mb-3">
-              <div class="card-body">
-                <h2 class="h6">Mi insignia</h2>
+          <div class="card mb-3">
+            <div class="card-body d-flex align-items-center gap-2">
+              @if (p.insignia) {
                 <span
                   class="d-inline-block rounded-circle"
                   role="img"
-                  [attr.aria-label]="ins"
-                  [class.bg-success]="ins === 'principiante'"
-                  [class.bg-primary]="ins === 'experto'"
-                  style="width: 24px; height: 24px;"
+                  [attr.aria-label]="p.insignia"
+                  [class.bg-success]="p.insignia === 'principiante'"
+                  [class.bg-primary]="p.insignia === 'experto'"
+                  style="width: 24px; height: 24px; flex-shrink: 0;"
                 ></span>
-              </div>
+
+                <span class="fw-semibold text-capitalize">
+                  {{ p.insignia }}
+                </span>
+              }
+
+              <span class="ms-auto text-muted">
+                {{ p.trabajos_completados }} trabajo(s) completado(s)
+              </span>
             </div>
-          }
+          </div>
         }
       </div>
 
