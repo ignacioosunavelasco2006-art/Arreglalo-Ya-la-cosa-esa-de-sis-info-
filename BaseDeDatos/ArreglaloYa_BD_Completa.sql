@@ -2843,4 +2843,46 @@ CREATE TABLE IF NOT EXISTS public.notificaciones_whatsapp (
     fecha_envio timestamp without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 
+-- =====================================================
+-- TABLA: TARJETAS BANCARIAS
+-- =====================================================
+
+CREATE TABLE IF NOT EXISTS public.tarjetas_banco (
+    id_tarjeta INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    id_usuario INTEGER NOT NULL,
+
+    banco VARCHAR(100) NOT NULL,
+    tipo VARCHAR(20) NOT NULL,
+    marca VARCHAR(30) NOT NULL,
+    titular VARCHAR(150) NOT NULL,
+    numero_enmascarado VARCHAR(25) NOT NULL,
+    fecha_expiracion VARCHAR(7) NOT NULL,
+
+    saldo NUMERIC(12,2) NOT NULL DEFAULT 0,
+    activa BOOLEAN NOT NULL DEFAULT TRUE,
+
+    CONSTRAINT fk_tarjetas_usuario
+        FOREIGN KEY (id_usuario)
+        REFERENCES public.usuarios(id_usuario)
+        ON DELETE CASCADE,
+
+    CONSTRAINT chk_saldo_tarjeta
+        CHECK (saldo >= 0)
+);
+
+-- Índice para consultar las tarjetas de cada usuario
+CREATE INDEX IF NOT EXISTS idx_tarjetas_usuario
+ON public.tarjetas_banco(id_usuario);
+
+INSERT INTO public.tarjetas_banco
+(id_usuario, banco, tipo, marca, titular,
+ numero_enmascarado, fecha_expiracion, saldo)
+VALUES
+(1, 'Banco Nacional', 'Debito', 'Visa',
+ 'Usuario Prueba', '**** **** **** 1234', '12/2028', 1500.00),
+
+(1, 'Banco Unión', 'Credito', 'Mastercard',
+ 'Usuario Prueba', '**** **** **** 5678', '08/2029', 3000.00);
+
 COMMIT;
