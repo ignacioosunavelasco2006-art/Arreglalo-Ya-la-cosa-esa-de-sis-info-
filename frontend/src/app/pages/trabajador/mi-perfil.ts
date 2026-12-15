@@ -153,7 +153,7 @@ import { MiCuenta } from '../mi-cuenta';
         @if (!cargando()) 
         {
           <app-mi-cuenta [compacta]="true" /> 
-          <div class="card mb-3">
+          <div class="card mt-4 mb-3">
             <div class="card-body d-flex align-items-center gap-2">
               @if (p.insignia) {
                 <span
@@ -161,8 +161,8 @@ import { MiCuenta } from '../mi-cuenta';
                   role="img"
                   [attr.aria-label]="p.insignia"
                   [class.bg-success]="p.insignia === 'principiante'"
-                  [class.bg-primary]="p.insignia === 'experto'"
-                  style="width: 24px; height: 24px; flex-shrink: 0;"
+                  [class.bg-danger]="p.insignia === 'experto'"
+                  style="width: 30px; height: 30px; flex-shrink: 0;"
                 ></span>
 
                 <span class="fw-semibold text-capitalize">

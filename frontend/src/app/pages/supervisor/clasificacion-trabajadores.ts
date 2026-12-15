@@ -63,8 +63,8 @@ interface TrabajadorLista {
                         <span
                           class="rounded-circle"
                           [class.bg-success]="t.insignia === 'principiante'"
-                          [class.bg-primary]="t.insignia === 'experto'"
-                          style="width: 12px; height: 12px; flex-shrink: 0;"
+                          [class.bg-danger]="t.insignia === 'experto'"
+                          style="width: 16px; height: 16px; flex-shrink: 0;"
                         ></span>
                       }
                       <strong>{{ t.nombres }} {{ t.apellidos }}</strong>

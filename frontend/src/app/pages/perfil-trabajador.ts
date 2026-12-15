@@ -29,8 +29,8 @@ import { AuthService } from '../core/auth.service';
                   <span
                     class="rounded-circle d-inline-block"
                     [class.bg-success]="p.insignia === 'principiante'"
-                    [class.bg-primary]="p.insignia === 'experto'"
-                    style="width: 14px; height: 14px; flex-shrink: 0;"
+                    [class.bg-danger]="p.insignia === 'experto'"
+                    style="width: 18px; height: 18px; flex-shrink: 0;"
                   ></span>
                   <span class="fs-6 fw-normal text-muted">
                     {{ p.insignia === 'experto' ? 'Experto' : 'Principiante' }}

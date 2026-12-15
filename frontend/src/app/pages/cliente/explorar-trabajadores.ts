@@ -75,8 +75,8 @@ import { TrabajadoresService } from '../../core/trabajadores.service';
                     <span
                       class="rounded-circle d-inline-block"
                       [class.bg-success]="t.insignia === 'principiante'"
-                      [class.bg-primary]="t.insignia === 'experto'"
-                      style="width: 12px; height: 12px; flex-shrink: 0;"
+                      [class.bg-danger]="t.insignia === 'experto'"
+                      style="width: 16px; height: 16px; flex-shrink: 0;"
                     ></span>
                     <span class="small">
                       {{ t.insignia === 'experto' ? 'Experto' : 'Principiante' }}
