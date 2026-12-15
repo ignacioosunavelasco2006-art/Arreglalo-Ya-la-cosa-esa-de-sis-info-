@@ -44,13 +44,35 @@ export class AdministracionController {
 
   // ---------- Clasificación de trabajadores ----------
 
-@Roles('supervisor', 'super_supervisor')
-@Get('trabajadores/:id/clasificacion')
-obtenerClasificacion(
-  @Param('id', ParseIntPipe) id: number,
-) {
-  return this.administracionService.obtenerClasificacion(id);
-}
+  @Roles('supervisor', 'super_supervisor')
+  @Get('trabajadores/:id/clasificacion')
+  obtenerClasificacion(
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.administracionService.obtenerClasificacion(id);
+  }
+
+  // Obtener historial de clasificación de un trabajador
+  @Roles('supervisor', 'super_supervisor')
+  @Get('trabajadores/:id/clasificacion/historial')
+  obtenerHistorialClasificacion(
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.administracionService.obtenerHistorialClasificacion(id);
+  }
+
+  // Registrar una nueva evaluación de clasificación
+  @Roles('supervisor', 'super_supervisor')
+  @Post('trabajadores/:id/clasificacion/evaluar')
+  evaluarClasificacion(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser('id_usuario') idSupervisor: number,
+  ) {
+    return this.administracionService.registrarHistorialClasificacion(
+      id,
+      idSupervisor,
+    );
+  }
 
   @Roles('supervisor', 'super_supervisor')
   @Patch('incidentes/:id/anular')

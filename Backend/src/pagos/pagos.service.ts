@@ -249,7 +249,6 @@ export class PagosService {
           }),
         );
 
-        await m.update(Trabajo, { id_trabajo: trabajo.id_trabajo }, { metodo_pago: dto.medio });
         await this.cambiarEstado(m, trabajo, 'programado', idCliente);
         return { pago, trabajo };
       });

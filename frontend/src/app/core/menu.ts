@@ -26,6 +26,7 @@ const SUPERVISION: ItemMenu[] = [
 export const MENU_POR_ROL: Record<string, ItemMenu[]> = {
   cliente: [
     { ruta: '/inicio', texto: 'Inicio' },
+    { ruta: '/mi-cuenta', texto: 'Mi cuenta' },
     { ruta: '/solicitudes', texto: 'Mis solicitudes' },
     { ruta: '/trabajadores', texto: 'Trabajadores' },
     { ruta: '/trabajos', texto: 'Mis trabajos' },
@@ -45,6 +46,7 @@ export const MENU_POR_ROL: Record<string, ItemMenu[]> = {
   supervisor: SUPERVISION,
   super_supervisor: [
     ...SUPERVISION,
+    { ruta: '/mi-cuenta', texto: 'Mi cuenta' },
     { ruta: '/admin/parametros', texto: 'Parámetros' },
     { ruta: '/admin/usuarios', texto: 'Usuarios' },
     { ruta: '/admin/bitacora', texto: 'Bitácora' },
