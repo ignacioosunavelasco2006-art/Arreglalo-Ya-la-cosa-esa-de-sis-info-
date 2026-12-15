@@ -20,7 +20,6 @@ const SUPERVISION: ItemMenu[] = [
   { ruta: '/supervisor/sanciones', texto: 'Sanciones' },
   { ruta: '/supervisor/catalogos', texto: 'Catálogos' },
   { ruta: '/supervisor/reportes', texto: 'Reportes' },
-  { ruta: '/rendimiento', texto: 'Rendimiento' },
 ];
 
 export const MENU_POR_ROL: Record<string, ItemMenu[]> = {
@@ -63,7 +62,6 @@ const ACCESOS_SUPERVISION: AccesoRapido[] = [
   { texto: 'Sanciones e incidentes', descripcion: 'Historial de incidencias y suspensiones', ruta: '/supervisor/sanciones' },
   { texto: 'Catálogos', descripcion: 'Categorías de servicio y zonas de cobertura', ruta: '/supervisor/catalogos' },
   { texto: 'Reportes', descripcion: 'Estadísticas, ingresos y exportación CSV', ruta: '/supervisor/reportes' },
-  { texto: 'Rendimiento', descripcion: 'Métricas generales del sistema', ruta: '/rendimiento' },
 ];
 
 export const ACCESOS_POR_ROL: Record<string, AccesoRapido[]> = {

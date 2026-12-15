@@ -23,7 +23,20 @@ import { AuthService } from '../core/auth.service';
         <div class="card-body">
           <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
             <div>
-              <h1 class="h3 mb-1">{{ p.nombres }} {{ p.apellidos }}</h1>
+              <h1 class="h3 mb-1 d-flex align-items-center gap-2">
+                {{ p.nombres }} {{ p.apellidos }}
+                @if (p.insignia) {
+                  <span
+                    class="rounded-circle d-inline-block"
+                    [class.bg-success]="p.insignia === 'principiante'"
+                    [class.bg-primary]="p.insignia === 'experto'"
+                    style="width: 14px; height: 14px; flex-shrink: 0;"
+                  ></span>
+                  <span class="fs-6 fw-normal text-muted">
+                    {{ p.insignia === 'experto' ? 'Experto' : 'Principiante' }}
+                  </span>
+                }
+              </h1>
               <div class="mb-2">
                 @if (p.etiqueta === 'nuevo') {
                   <span class="badge text-bg-info">Nuevo</span>

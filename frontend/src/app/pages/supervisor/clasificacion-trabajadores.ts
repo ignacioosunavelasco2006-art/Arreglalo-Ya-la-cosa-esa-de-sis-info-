@@ -59,15 +59,20 @@ interface TrabajadorLista {
                     [class.active]="seleccionado()?.id_usuario === t.id_usuario"
                     (click)="seleccionar(t)">
                     <div class="d-flex align-items-center gap-2">
-                      <span
-                        class="rounded-circle"
-                        [class.bg-success]="t.insignia === 'principiante'"
-                        [class.bg-primary]="t.insignia === 'experto'"
-                        style="width: 12px; height: 12px; flex-shrink: 0;"
-                        [title]="t.insignia === 'experto' ? 'Experto' : 'Principiante'"
-                      ></span>
-
+                      @if (t.insignia) {
+                        <span
+                          class="rounded-circle"
+                          [class.bg-success]="t.insignia === 'principiante'"
+                          [class.bg-primary]="t.insignia === 'experto'"
+                          style="width: 12px; height: 12px; flex-shrink: 0;"
+                        ></span>
+                      }
                       <strong>{{ t.nombres }} {{ t.apellidos }}</strong>
+                      @if (t.insignia) {
+                        <span class="small">
+                          {{ t.insignia === 'experto' ? 'Experto' : 'Principiante' }}
+                        </span>
+                      }
                     </div>
 
                     <div class="small">Trabajador #{{ t.id_usuario }}</div>

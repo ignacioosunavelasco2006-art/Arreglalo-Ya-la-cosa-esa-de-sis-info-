@@ -108,15 +108,16 @@ export class TrabajadoresService {
   // Vista privada completa (el trabajador ve su estado y el motivo si fue observado)
   async obtenerMiPerfil(idUsuario: number) {
     const perfil = await this.buscarPerfil(idUsuario);
+    const { insignia } = await this.obtenerInsignia(idUsuario, perfil.estado_verificacion);
     return {
-      ...this.formatearPerfil(perfil),
+      ...this.formatearPerfil(perfil), insignia, 
       ...(await this.cargarRelaciones(idUsuario)),
       documentos: await this.obtenerDocumentos(idUsuario),
       tiene_datos_bancarios: await this.usuariosService.tieneDatosBancarios(idUsuario),
     };
   }
 
-  private async obtenerInsignia(idTrabajador: number) {
+  private async obtenerInsignia(idTrabajador: number, estadoPerfil: string) {
     const [{ n }] = await this.dataSource.query(
       `SELECT COUNT(*)::int AS n
         FROM trabajos
@@ -124,13 +125,14 @@ export class TrabajadoresService {
           AND estado = 'terminado'`,
       [idTrabajador],
     );
-
+    const cantidad = Number(n);
+    if (estadoPerfil !== 'aprobado') {
+      return { trabajos_completados: cantidad, insignia: null };
+    }
     const limite = await this.sistema.obtenerNumero(
       'trabajos_min_experto',
       4,
     );
-
-    const cantidad = Number(n);
 
     return {
       trabajos_completados: cantidad,
@@ -139,7 +141,7 @@ export class TrabajadoresService {
   }
 
   async miRendimiento(idTrabajador: number, desde?: string, hasta?: string) {
-    await this.buscarPerfil(idTrabajador);
+    const perfil = await this.buscarPerfil(idTrabajador);
 
     const fechaValida = (fecha?: string) => {
       if (!fecha) return true;
@@ -238,6 +240,7 @@ export class TrabajadoresService {
             cancelaciones.canceladas_por_trabajador,
           ),
           total_calificaciones: Number(calificaciones.total_calificaciones),
+          ...(await this.obtenerInsignia(idTrabajador, perfil.estado_verificacion)),
         },
       ],
     };
@@ -601,17 +604,16 @@ export class TrabajadoresService {
         ORDER BY fecha DESC LIMIT 10`,
       [id],
     );
-    const [{ n }] = await this.dataSource.query(
-      `SELECT COUNT(*)::int AS n FROM trabajos WHERE id_trabajador = $1 AND estado = 'terminado'`,
-      [id],
-    );
+
+    const { trabajos_completados, insignia } = await this.obtenerInsignia(id, 'aprobado');
 
     return {
       ...fila,
       estado_disponibilidad: fila.disponible ? 'disponible' : 'no disponible',
       etiqueta: fila.total_calificaciones === 0 ? 'nuevo' : null,
             ...relaciones,
-      trabajos_completados: n,
+      trabajos_completados,
+      insignia,
       comentarios,
     };
   }

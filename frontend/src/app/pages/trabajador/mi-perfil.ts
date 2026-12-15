@@ -152,18 +152,18 @@ import { MiCuenta } from '../mi-cuenta';
       <div>
         @if (!cargando()) 
         {
-          <app-mi-cuenta [compacta]="true" />
-          @if (perfil()?.estado_verificacion === 'aprobado') {
+          <app-mi-cuenta [compacta]="true" /> 
+                    @if (perfil()?.insignia; as ins) {
             <div class="card mb-3">
               <div class="card-body">
                 <h2 class="h6">Mi insignia</h2>
-
                 <span
                   class="d-inline-block rounded-circle"
-                  [class.bg-success]="insignia() === 'principiante'"
-                  [class.bg-primary]="insignia() === 'experto'"
+                  role="img"
+                  [attr.aria-label]="ins"
+                  [class.bg-success]="ins === 'principiante'"
+                  [class.bg-primary]="ins === 'experto'"
                   style="width: 24px; height: 24px;"
-                  [title]="insignia() === 'experto' ? 'Experto' : 'Principiante'"
                 ></span>
               </div>
             </div>

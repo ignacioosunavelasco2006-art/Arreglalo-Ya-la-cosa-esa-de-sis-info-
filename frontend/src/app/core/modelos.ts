@@ -205,6 +205,7 @@ export interface PerfilPublico {
   estado_disponibilidad: string;
   etiqueta: string | null;
   trabajos_completados: number;
+  insignia: 'principiante' | 'experto' | null;
   categorias: { id_categoria: number; nombre: string; precio_estimado: number | null }[];
   zonas: { id_zona: number; nombre: string }[];
   comentarios: {
@@ -273,6 +274,7 @@ export interface PerfilPrivado {
   zonas: { id_zona: number; nombre: string }[];
   documentos: DocumentoTrabajador[];
   tiene_datos_bancarios: boolean;
+  insignia: 'principiante' | 'experto' | null;
 }
 
 export interface DatosBancarios {
