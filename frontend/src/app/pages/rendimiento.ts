@@ -80,6 +80,20 @@ import { TrabajadoresService } from '../core/trabajadores.service';
             <div class="card-body">
               <div class="small text-muted">Trabajos realizados</div>
               <div class="fs-3 fw-bold">{{ d.totales.trabajos_realizados }}</div>
+              @if (insignia()) {
+                <div class="mt-2">
+                  <span
+                    class="d-inline-block rounded-circle me-2"
+                    [class.bg-success]="insignia() === 'principiante'"
+                    [class.bg-primary]="insignia() === 'experto'"
+                    style="width: 14px; height: 14px;"
+                  ></span>
+
+                  <span class="small">
+                    {{ insignia() === 'experto' ? 'Experto' : 'Principiante' }}
+                  </span>
+                </div>
+              }
             </div>
           </div>
         </div>

@@ -116,6 +116,28 @@ export class TrabajadoresService {
     };
   }
 
+  private async obtenerInsignia(idTrabajador: number) {
+    const [{ n }] = await this.dataSource.query(
+      `SELECT COUNT(*)::int AS n
+        FROM trabajos
+        WHERE id_trabajador = $1
+          AND estado = 'terminado'`,
+      [idTrabajador],
+    );
+
+    const limite = await this.sistema.obtenerNumero(
+      'trabajos_min_experto',
+      4,
+    );
+
+    const cantidad = Number(n);
+
+    return {
+      trabajos_completados: cantidad,
+      insignia: cantidad >= limite ? 'experto' : 'principiante',
+    };
+  }
+
   async miRendimiento(idTrabajador: number, desde?: string, hasta?: string) {
     await this.buscarPerfil(idTrabajador);
 
@@ -476,14 +498,51 @@ export class TrabajadoresService {
       cond.push(`(u.nombres ILIKE $${params.length} OR u.apellidos ILIKE $${params.length})`);
     }
 
+    const limiteExperto = await this.sistema.obtenerNumero(
+      'trabajos_min_experto',
+      4,
+    );
+
+    params.push(limiteExperto);
+    const parametroLimite = params.length;
+
     const filas: any[] = await this.dataSource.query(
-      `SELECT p.id_usuario, u.nombres, u.apellidos, p.descripcion, p.anios_experiencia,
-              p.foto_perfil, p.calificacion_promedio::float AS calificacion_promedio,
-              p.total_calificaciones, (u.estado = 'activa') AS disponible
-         FROM perfiles_trabajador p
-         JOIN usuarios u ON u.id_usuario = p.id_usuario
+      `SELECT
+          p.id_usuario,
+          u.nombres,
+          u.apellidos,
+          p.descripcion,
+          p.anios_experiencia,
+          p.foto_perfil,
+          p.calificacion_promedio::float AS calificacion_promedio,
+          p.total_calificaciones,
+          (u.estado = 'activa') AS disponible,
+
+          (
+            SELECT COUNT(*)::int
+            FROM trabajos t
+            WHERE t.id_trabajador = p.id_usuario
+              AND t.estado = 'terminado'
+          ) AS trabajos_completados,
+
+          CASE
+            WHEN (
+              SELECT COUNT(*)
+              FROM trabajos t
+              WHERE t.id_trabajador = p.id_usuario
+                AND t.estado = 'terminado'
+            ) >= $${parametroLimite}
+            THEN 'experto'
+            ELSE 'principiante'
+          END AS insignia
+
+        FROM perfiles_trabajador p
+        JOIN usuarios u ON u.id_usuario = p.id_usuario
         WHERE ${cond.join(' AND ')}
-        ORDER BY (u.estado = 'activa') DESC, p.calificacion_promedio DESC, p.total_calificaciones DESC
+        ORDER BY
+          (u.estado = 'activa') DESC,
+          p.calificacion_promedio DESC,
+          p.total_calificaciones DESC
         LIMIT 100`,
       params,
     );

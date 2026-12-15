@@ -153,6 +153,21 @@ import { MiCuenta } from '../mi-cuenta';
         @if (!cargando()) 
         {
           <app-mi-cuenta [compacta]="true" />
+          @if (perfil()?.estado_verificacion === 'aprobado') {
+            <div class="card mb-3">
+              <div class="card-body">
+                <h2 class="h6">Mi insignia</h2>
+
+                <span
+                  class="d-inline-block rounded-circle"
+                  [class.bg-success]="insignia() === 'principiante'"
+                  [class.bg-primary]="insignia() === 'experto'"
+                  style="width: 24px; height: 24px;"
+                  [title]="insignia() === 'experto' ? 'Experto' : 'Principiante'"
+                ></span>
+              </div>
+            </div>
+          }
         }
       </div>
 

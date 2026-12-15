@@ -520,11 +520,16 @@ export interface RendimientoTrabajador {
 
 export interface RendimientoRespuesta {
   filtros: { desde: string | null; hasta: string | null };
+
+  insignia: 'principiante' | 'experto' | null;
+  trabajos_completados: number;
+
   totales: {
     trabajos_realizados: number;
     cancelaciones: number;
     ingresos: number;
     calificacion_promedio: number | null;
   };
+
   trabajadores: RendimientoTrabajador[];
 }
