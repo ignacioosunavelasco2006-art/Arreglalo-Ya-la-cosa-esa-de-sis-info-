@@ -205,6 +205,8 @@ export interface PerfilPublico {
   estado_disponibilidad: string;
   etiqueta: string | null;
   trabajos_completados: number;
+  trabajos_cancelados: number;
+  porcentaje_confianza: number | null;
   categorias: { id_categoria: number; nombre: string; precio_estimado: number | null }[];
   zonas: { id_zona: number; nombre: string }[];
   comentarios: {
@@ -227,6 +229,9 @@ export interface TrabajadorBusqueda {
   disponible: boolean;
   estado_disponibilidad: string;
   etiqueta: string | null;
+  trabajos_completados: number;
+  trabajos_cancelados: number;
+  porcentaje_confianza: number | null;
   categorias: {
     id_categoria: number;
     nombre: string;

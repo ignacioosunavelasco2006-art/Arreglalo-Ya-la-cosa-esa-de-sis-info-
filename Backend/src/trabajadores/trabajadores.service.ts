@@ -505,20 +505,59 @@ export class TrabajadoresService {
         WHERE tz.id_trabajador = ANY($1)`,
       [ids],
     );
+    const conteos: any[] = await this.dataSource.query(
+      `SELECT id_trabajador,
+              SUM(CASE WHEN estado = 'terminado' THEN 1 ELSE 0 END)::int AS completados,
+              SUM(CASE WHEN estado = 'cancelado' THEN 1 ELSE 0 END)::int AS cancelados
+         FROM trabajos
+        WHERE id_trabajador = ANY($1)
+        GROUP BY id_trabajador`,
+      [ids],
+    );
+    const resultados = filas.map((f) => {
+      const registro = conteos.find((c) => c.id_trabajador === f.id_usuario);
+      const completados = registro ? registro.completados : 0;
+      const cancelados = registro ? registro.cancelados : 0;
+      const confianza = this.calcularConfianza(completados, cancelados);
 
-    const resultados = filas.map((f) => ({
-      ...f,
-      estado_disponibilidad: f.disponible ? 'disponible' : 'no disponible',
-      etiqueta: f.total_calificaciones === 0 ? 'nuevo' : null,
-      categorias: categorias
-        .filter((c) => c.id_trabajador === f.id_usuario)
-        .map(({ id_categoria, nombre, precio_estimado }) => ({ id_categoria, nombre, precio_estimado })),
-      zonas: zonas
-        .filter((z) => z.id_trabajador === f.id_usuario)
-        .map(({ id_zona, nombre }) => ({ id_zona, nombre })),
-    }));
+      return {
+        ...f,
+        ...confianza,
+        estado_disponibilidad: f.disponible ? 'disponible' : 'no disponible',
+        etiqueta: f.total_calificaciones === 0 ? 'nuevo' : null,
+        categorias: categorias
+          .filter((c) => c.id_trabajador === f.id_usuario)
+          .map(({ id_categoria, nombre, precio_estimado }) => ({
+            id_categoria,
+            nombre,
+            precio_estimado,
+          })),
+        zonas: zonas
+          .filter((z) => z.id_trabajador === f.id_usuario)
+          .map(({ id_zona, nombre }) => ({ id_zona, nombre })),
+      };
+    });
 
     return { resultados };
+  }
+  private calcularConfianza(completados: number, cancelados: number) {
+    const total = completados + cancelados;
+  
+    if (total === 0) {
+      return {
+        trabajos_completados: 0,
+        trabajos_cancelados: 0,
+        porcentaje_confianza: null,
+      };
+    }
+
+    const porcentaje = Math.round((completados / total) * 100);
+
+    return {
+      trabajos_completados: completados,
+      trabajos_cancelados: cancelados,
+      porcentaje_confianza: porcentaje,
+    };
   }
 
   async obtenerPerfilPublico(id: number) {
@@ -542,17 +581,25 @@ export class TrabajadoresService {
         ORDER BY fecha DESC LIMIT 10`,
       [id],
     );
-    const [{ n }] = await this.dataSource.query(
-      `SELECT COUNT(*)::int AS n FROM trabajos WHERE id_trabajador = $1 AND estado = 'terminado'`,
+    const [conteo] = await this.dataSource.query(
+      `SELECT SUM(CASE WHEN estado = 'terminado' THEN 1 ELSE 0 END)::int AS completados,
+              SUM(CASE WHEN estado = 'cancelado' THEN 1 ELSE 0 END)::int AS cancelados
+         FROM trabajos
+        WHERE id_trabajador = $1`,
       [id],
+    );
+
+    const confianza = this.calcularConfianza(
+      conteo?.completados ?? 0,
+      conteo?.cancelados ?? 0,
     );
 
     return {
       ...fila,
+      ...confianza,
       estado_disponibilidad: fila.disponible ? 'disponible' : 'no disponible',
       etiqueta: fila.total_calificaciones === 0 ? 'nuevo' : null,
-            ...relaciones,
-      trabajos_completados: n,
+      ...relaciones,
       comentarios,
     };
   }

@@ -77,6 +77,26 @@ import { TrabajadoresService } from '../../core/trabajadores.service';
                   <p>★ {{ t.calificacion_promedio }} ({{ t.total_calificaciones }})</p>
                 }
 
+                <div class="mb-2">
+                  @if (t.porcentaje_confianza !== null) {
+                    <span
+                      class="badge"
+                      [class.text-bg-success]="t.porcentaje_confianza >= 80"
+                      [class.text-bg-warning]="t.porcentaje_confianza >= 50 && t.porcentaje_confianza < 80"
+                      [class.text-bg-danger]="t.porcentaje_confianza < 50"
+                    >
+                      Confianza: {{ t.porcentaje_confianza }}%
+                    </span>
+                    <small class="text-muted ms-1">
+                      ({{ t.trabajos_completados }}/{{ t.trabajos_completados + t.trabajos_cancelados }})
+                    </small>
+                  } @else {
+                    <span class="badge text-bg-secondary">
+                      Confianza: Sin historial
+                    </span>
+                  }
+                </div>
+
                 <p class="small text-muted">
                   {{ t.anios_experiencia }} año(s) de experiencia
                 </p>
@@ -100,11 +120,11 @@ import { TrabajadoresService } from '../../core/trabajadores.service';
                 }
 
                 <a
-                    class="btn btn-outline-primary btn-sm"
-                    [routerLink]="['/trabajadores', t.id_usuario]"
-                    [queryParams]="{ categoria: categoria(), zona: zona() }"
+                  class="btn btn-outline-primary btn-sm"
+                  [routerLink]="['/trabajadores', t.id_usuario]"
+                  [queryParams]="{ categoria: categoria(), zona: zona() }"
                 >
-                    Ver perfil
+                  Ver perfil
                 </a>
               </div>
             </article>
