@@ -2,7 +2,13 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
 import { API_URL } from './config';
-import { PerfilPublico, RendimientoRespuesta, ResultadoBusquedaTrabajadores } from './modelos';
+import {
+  DestacadosRespuesta,
+  PerfilPublico,
+  RendimientoRespuesta,
+  ResultadoBusquedaTrabajadores,
+} from './modelos';
+
 
 @Injectable({ providedIn: 'root' })
 export class TrabajadoresService {
@@ -16,6 +22,13 @@ export class TrabajadoresService {
         apellidos: string;
       }[];
     }>(`${API_URL}/trabajadores`);
+  }
+
+    // Los 3 prestadores con más servicios completados en un mes (YYYY-MM; por defecto, el mes actual)
+  destacados(mes?: string) {
+    let params = new HttpParams();
+    if (mes) params = params.set('mes', mes);
+    return this.http.get<DestacadosRespuesta>(`${API_URL}/trabajadores/destacados`, { params });
   }
   // Perfil público (sin carnet ni documentos)
   perfil(id: number) {

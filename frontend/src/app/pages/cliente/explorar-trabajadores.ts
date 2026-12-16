@@ -6,13 +6,15 @@ import { CatalogosService } from '../../core/catalogos.service';
 import { mensajeDeError } from '../../core/errores';
 import { Categoria, TrabajadorBusqueda, Zona } from '../../core/modelos';
 import { TrabajadoresService } from '../../core/trabajadores.service';
+import { PrestadoresDestacados } from '../prestadores-destacados';
 
 @Component({
   selector: 'app-explorar-trabajadores',
-  imports: [RouterLink],
+  imports: [RouterLink, PrestadoresDestacados],
   template: `
     <h1 class="h3 mb-3">Buscar trabajadores</h1>
 
+    <app-prestadores-destacados />
     <div class="card shadow-sm mb-3">
       <div class="card-body">
         <div class="row g-2 align-items-end">
