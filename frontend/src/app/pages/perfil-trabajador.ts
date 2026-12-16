@@ -43,6 +43,27 @@ import { AuthService } from '../core/auth.service';
           <ul class="list-unstyled small text-muted mb-0">
             <li>{{ p.anios_experiencia }} año(s) de experiencia</li>
             <li>{{ p.trabajos_completados }} trabajo(s) completado(s)</li>
+            <li class="mt-1">
+              <strong>Indicador de confianza: </strong>
+              @if (p.porcentaje_confianza !== null) {
+                <span
+                  class="badge"
+                  [class.text-bg-success]="p.porcentaje_confianza >= 80"
+                  [class.text-bg-warning]="p.porcentaje_confianza >= 50 && p.porcentaje_confianza < 80"
+                  [class.text-bg-danger]="p.porcentaje_confianza < 50"
+                >
+                  {{ p.porcentaje_confianza }}%
+                </span>
+                <span>
+                  ({{ p.trabajos_completados }} completados de
+                  {{ p.trabajos_completados + p.trabajos_cancelados }} finalizados/cancelados)
+                </span>
+              } @else {
+                <span class="badge text-bg-secondary">
+                  Sin historial de servicios
+                </span>
+              }
+            </li>
           </ul>
         </div>
       </div>
@@ -197,9 +218,9 @@ export class PerfilTrabajador {
   }
 
   numero(event: Event): number | null {
-  const valor = (event.target as HTMLSelectElement).value;
-  return valor ? Number(valor) : null;
-}
+    const valor = (event.target as HTMLSelectElement).value;
+    return valor ? Number(valor) : null;
+  }
 
   volver() {
     history.back();
