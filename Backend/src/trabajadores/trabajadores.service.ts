@@ -884,7 +884,79 @@ export class TrabajadoresService {
   // ===============================================================
   // AUXILIARES
   // ===============================================================
+  // ===============================================================
+  // PRESTADORES DESTACADOS DEL MES
+  // ===============================================================
 
+  // Los 3 prestadores con más servicios completados (trabajos en estado 'terminado')
+  // durante un mes. mes: 'YYYY-MM'; si no se envía, se usa el mes actual.
+  async obtenerDestacados(mes?: string) {
+    const hoy = new Date();
+    const mesActual = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+    const mesConsultado = mes ?? mesActual;
+
+    // Un mes futuro todavía no puede tener servicios completados.
+    // 'YYYY-MM' tiene ancho fijo, por eso se puede comparar como texto.
+    if (mesConsultado > mesActual) {
+      throw new BadRequestException('No se puede consultar un mes futuro');
+    }
+
+    // Cuenta por prestador los trabajos terminados cuya fecha de cierre cae dentro del mes
+    // (desde el día 1 inclusive hasta el día 1 del mes siguiente, sin incluirlo).
+    // Solo participan prestadores aprobados y con cuenta activa (no suspendidos).
+    // Desempate: mejor calificación, luego más calificaciones y, por último, el id.
+    const filas: any[] = await this.dataSource.query(
+      `SELECT p.id_usuario, u.nombres, u.apellidos, p.foto_perfil,
+              COUNT(*)::int AS servicios_completados,
+              p.calificacion_promedio::float AS calificacion_promedio,
+              p.total_calificaciones
+         FROM trabajos t
+         JOIN perfiles_trabajador p ON p.id_usuario = t.id_trabajador
+         JOIN usuarios u ON u.id_usuario = p.id_usuario
+        WHERE t.estado = 'terminado'
+          AND t.fecha_cierre >= $1::date
+          AND t.fecha_cierre <  $1::date + INTERVAL '1 month'
+          AND p.estado_verificacion = 'aprobado'
+          AND u.estado = 'activa'
+        GROUP BY p.id_usuario, u.nombres, u.apellidos, p.foto_perfil,
+                 p.calificacion_promedio, p.total_calificaciones
+        ORDER BY servicios_completados DESC,
+                 p.calificacion_promedio DESC,
+                 p.total_calificaciones DESC,
+                 p.id_usuario ASC
+        LIMIT 3`,
+      [`${mesConsultado}-01`],
+    );
+
+    // Servicios que ofrece cada uno (para mostrarlos en la tarjeta)
+    const ids = filas.map((f) => f.id_usuario);
+    const categorias: any[] =
+      ids.length === 0
+        ? []
+        : await this.dataSource.query(
+            `SELECT tc.id_trabajador, c.nombre
+               FROM trabajador_categorias tc
+               JOIN categorias_servicio c ON c.id_categoria = tc.id_categoria
+              WHERE tc.id_trabajador = ANY($1)
+              ORDER BY c.nombre`,
+            [ids],
+          );
+
+    const prestadores = filas.map((f, i) => ({
+      posicion: i + 1,
+      ...f,
+      categorias: categorias.filter((c) => c.id_trabajador === f.id_usuario).map((c) => c.nombre),
+    }));
+
+    // Caso alternativo: ningún servicio completado en ese mes
+    return {
+      mes: mesConsultado,
+      prestadores,
+      ...(prestadores.length === 0 ? { mensaje: 'Aún no hay servicios completados en este mes.' } : {}),
+    };
+  }
+
+  
   private async buscarPerfil(id: number) {
     const perfil = await this.perfilRepository.findOne({
       where: { id_usuario: id },
