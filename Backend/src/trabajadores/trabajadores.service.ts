@@ -1058,7 +1058,7 @@ export class TrabajadoresService {
   return {
     antiguedad_texto: partes.length > 0 ? partes.join(', ') : 'Menos de un día',
     antiguedad_meses: mesesTotales,
-    tiene_insignia_antiguedad: mesesTotales >= 6,
+    tiene_insignia_antiguedad:  mesesTotales > 6 || (mesesTotales === 6 && dias > 0),
   };
   }
   private formatearPerfil(perfil: PerfilTrabajador) {
