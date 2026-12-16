@@ -18,6 +18,7 @@ const CONOCIDOS: Record<string, string> = {
   umbral_incidentes: 'Incidentes para suspender (2 o 3)',
   atrasos_automaticos: 'Detectar atrasos automáticamente (1 = sí, 0 = no)',
   minutos_tolerancia_atraso: 'Minutos de tolerancia de un atraso',
+  trabajos_min_experto: 'Trabajos completados para obtener insignia de experto',
 };
 
 // RF-34 / CU-34: el super supervisor ajusta la plataforma sin tocar el código.

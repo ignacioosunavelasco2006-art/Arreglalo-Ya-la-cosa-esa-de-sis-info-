@@ -87,6 +87,8 @@ export interface NuevaSolicitud {
 }
 
 export interface ResumenTrabajador {
+  trabajos_completados: number;
+  insignia: 'principiante' | 'experto' | null;
   id_usuario: number;
   nombre: string | null;
   calificacion_promedio: number;
@@ -205,6 +207,7 @@ export interface PerfilPublico {
   estado_disponibilidad: string;
   etiqueta: string | null;
   trabajos_completados: number;
+  insignia: 'principiante' | 'experto' | null;
   categorias: { id_categoria: number; nombre: string; precio_estimado: number | null }[];
   zonas: { id_zona: number; nombre: string }[];
   comentarios: {
@@ -216,6 +219,8 @@ export interface PerfilPublico {
 }
 
 export interface TrabajadorBusqueda {
+  trabajos_completados: number;
+  insignia: 'principiante' | 'experto' | null;
   id_usuario: number;
   nombres: string;
   apellidos: string;
@@ -260,6 +265,7 @@ export interface DocumentoTrabajador {
 }
 
 export interface PerfilPrivado {
+  trabajos_completados: number;
   id_usuario: number;
   carnet_identidad: string;
   descripcion: string | null;
@@ -273,6 +279,7 @@ export interface PerfilPrivado {
   zonas: { id_zona: number; nombre: string }[];
   documentos: DocumentoTrabajador[];
   tiene_datos_bancarios: boolean;
+  insignia: 'principiante' | 'experto' | null;
 }
 
 export interface DatosBancarios {
@@ -520,11 +527,16 @@ export interface RendimientoTrabajador {
 
 export interface RendimientoRespuesta {
   filtros: { desde: string | null; hasta: string | null };
+
+  insignia: 'principiante' | 'experto' | null;
+  trabajos_completados: number;
+
   totales: {
     trabajos_realizados: number;
     cancelaciones: number;
     ingresos: number;
     calificacion_promedio: number | null;
   };
+
   trabajadores: RendimientoTrabajador[];
 }

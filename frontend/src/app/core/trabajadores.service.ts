@@ -14,6 +14,7 @@ export class TrabajadoresService {
         id_usuario: number;
         nombres: string;
         apellidos: string;
+      insignia: 'principiante' | 'experto';
       }[];
     }>(`${API_URL}/trabajadores`);
   }

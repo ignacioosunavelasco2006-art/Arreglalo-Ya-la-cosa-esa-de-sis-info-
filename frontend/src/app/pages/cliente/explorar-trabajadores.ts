@@ -69,7 +69,20 @@ import { TrabajadoresService } from '../../core/trabajadores.service';
           <div class="col-12 col-md-6 col-xl-4">
             <article class="card h-100 shadow-sm">
               <div class="card-body">
-                <h2 class="h5">{{ t.nombres }} {{ t.apellidos }}</h2>
+                <h2 class="h5 mb-1">{{ t.nombres }} {{ t.apellidos }}</h2>
+                @if (t.insignia) {
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <span
+                      class="rounded-circle d-inline-block"
+                      [class.bg-success]="t.insignia === 'principiante'"
+                      [class.bg-danger]="t.insignia === 'experto'"
+                      style="width: 16px; height: 16px; flex-shrink: 0;"
+                    ></span>
+                    <span class="small">
+                      {{ t.insignia === 'experto' ? 'Experto' : 'Principiante' }}
+                    </span>
+                  </div>
+                }
 
                 @if (t.etiqueta === 'nuevo') {
                   <span class="badge text-bg-info">Nuevo</span>
@@ -78,7 +91,8 @@ import { TrabajadoresService } from '../../core/trabajadores.service';
                 }
 
                 <p class="small text-muted">
-                  {{ t.anios_experiencia }} año(s) de experiencia
+                  {{ t.anios_experiencia }} año(s) de experiencia ·
+                  {{ t.trabajos_completados }} trabajo(s) completado(s)
                 </p>
 
                 @if (t.categorias.length > 0) {

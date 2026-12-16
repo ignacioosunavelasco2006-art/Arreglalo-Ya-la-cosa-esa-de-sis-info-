@@ -2928,4 +2928,8 @@ ALTER TABLE public.pagos
     ADD CONSTRAINT pagos_medio_check
     CHECK (medio IN ('plataforma', 'qr', 'efectivo', 'tarjeta'));
 
+INSERT INTO parametros_sistema (clave, valor, descripcion)
+VALUES ('trabajos_min_experto','4','Trabajos terminados mínimos para la insignia Experto')
+ON CONFLICT (clave) DO NOTHING;
+
 COMMIT;

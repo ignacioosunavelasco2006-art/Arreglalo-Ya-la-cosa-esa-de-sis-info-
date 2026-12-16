@@ -14,6 +14,7 @@ interface TrabajadorLista {
   id_usuario: number;
   nombres: string;
   apellidos: string;
+  insignia: 'principiante' | 'experto' | null;
 }
 
 @Component({
@@ -57,7 +58,23 @@ interface TrabajadorLista {
                     class="list-group-item list-group-item-action"
                     [class.active]="seleccionado()?.id_usuario === t.id_usuario"
                     (click)="seleccionar(t)">
-                    <strong>{{ t.nombres }} {{ t.apellidos }}</strong>
+                    <div class="d-flex align-items-center gap-2">
+                      @if (t.insignia) {
+                        <span
+                          class="rounded-circle"
+                          [class.bg-success]="t.insignia === 'principiante'"
+                          [class.bg-danger]="t.insignia === 'experto'"
+                          style="width: 16px; height: 16px; flex-shrink: 0;"
+                        ></span>
+                      }
+                      <strong>{{ t.nombres }} {{ t.apellidos }}</strong>
+                      @if (t.insignia) {
+                        <span class="small">
+                          {{ t.insignia === 'experto' ? 'Experto' : 'Principiante' }}
+                        </span>
+                      }
+                    </div>
+
                     <div class="small">Trabajador #{{ t.id_usuario }}</div>
                   </button>
                 }

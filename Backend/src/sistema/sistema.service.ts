@@ -37,6 +37,7 @@ const RANGOS: Record<string, [number, number]> = {
   umbral_clasificacion_moderada: [1, 100],
   umbral_clasificacion_grave: [2, 200],
   umbral_reincidencia: [1, 100],
+  trabajos_min_experto: [1, 1000],
 };
 
 @Injectable()

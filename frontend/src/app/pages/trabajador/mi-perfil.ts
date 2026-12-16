@@ -152,7 +152,29 @@ import { MiCuenta } from '../mi-cuenta';
       <div>
         @if (!cargando()) 
         {
-          <app-mi-cuenta [compacta]="true" />
+          <app-mi-cuenta [compacta]="true" /> 
+          <div class="card mt-4 mb-3">
+            <div class="card-body d-flex align-items-center gap-2">
+              @if (p.insignia) {
+                <span
+                  class="d-inline-block rounded-circle"
+                  role="img"
+                  [attr.aria-label]="p.insignia"
+                  [class.bg-success]="p.insignia === 'principiante'"
+                  [class.bg-danger]="p.insignia === 'experto'"
+                  style="width: 30px; height: 30px; flex-shrink: 0;"
+                ></span>
+
+                <span class="fw-semibold text-capitalize">
+                  {{ p.insignia }}
+                </span>
+              }
+
+              <span class="ms-auto text-muted">
+                {{ p.trabajos_completados }} trabajo(s) completado(s)
+              </span>
+            </div>
+          </div>
         }
       </div>
 

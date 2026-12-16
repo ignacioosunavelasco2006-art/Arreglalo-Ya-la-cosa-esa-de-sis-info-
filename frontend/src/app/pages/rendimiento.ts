@@ -78,8 +78,22 @@ import { TrabajadoresService } from '../core/trabajadores.service';
         <div class="col-6 col-lg-3">
           <div class="card shadow-sm h-100">
             <div class="card-body">
-              <div class="small text-muted">Trabajos realizados</div>
-              <div class="fs-3 fw-bold">{{ d.totales.trabajos_realizados }}</div>
+              <div class="small text-muted">Trabajos completados</div>
+              <div class="fs-3 fw-bold">{{ d.trabajos_completados ?? d.totales.trabajos_realizados }}</div>
+              @if (insignia()) {
+                <div class="mt-2">
+                  <span
+                    class="d-inline-block rounded-circle me-2"
+                    [class.bg-success]="insignia() === 'principiante'"
+                    [class.bg-primary]="insignia() === 'experto'"
+                    style="width: 14px; height: 14px;"
+                  ></span>
+
+                  <span class="small">
+                    {{ insignia() === 'experto' ? 'Experto' : 'Principiante' }}
+                  </span>
+                </div>
+              }
             </div>
           </div>
         </div>
@@ -180,6 +194,8 @@ export class Rendimiento {
   datos = signal<RendimientoRespuesta | null>(null);
   cargando = signal(false);
   error = signal<string | null>(null);
+
+  insignia = computed(() => this.datos()?.insignia ?? null);
 
   constructor() {
     this.cargar();
