@@ -41,9 +41,21 @@ import { AuthService } from '../core/auth.service';
           @if (p.descripcion) { <p>{{ p.descripcion }}</p> }
 
           <ul class="list-unstyled small text-muted mb-0">
-            <li>{{ p.anios_experiencia }} año(s) de experiencia</li>
-            <li>{{ p.trabajos_completados }} trabajo(s) completado(s)</li>
+           <li>{{ p.anios_experiencia }} año(s) de experiencia</li>
+          <li>{{ p.trabajos_completados }} trabajo(s) completado(s)</li>
+           <li>
+           Antigüedad en la plataforma:
+           {{ p.antiguedad_texto || 'No disponible' }}
+           </li>
           </ul>
+
+          @if (p.tiene_insignia_antiguedad) {
+           <div class="mt-3">
+           <span class="badge text-bg-warning text-dark p-2">
+           ★ Prestador con más de 6 meses en Arreglalo Ya
+           </span>
+           </div>
+          }
         </div>
       </div>
 
