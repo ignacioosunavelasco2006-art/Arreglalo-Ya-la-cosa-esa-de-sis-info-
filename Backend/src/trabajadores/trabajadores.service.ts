@@ -479,7 +479,8 @@ export class TrabajadoresService {
     const filas: any[] = await this.dataSource.query(
       `SELECT p.id_usuario, u.nombres, u.apellidos, p.descripcion, p.anios_experiencia,
               p.foto_perfil, p.calificacion_promedio::float AS calificacion_promedio,
-              p.total_calificaciones, (u.estado = 'activa') AS disponible
+              p.total_calificaciones, u.fecha_registro,
+              (u.estado = 'activa') AS disponible
          FROM perfiles_trabajador p
          JOIN usuarios u ON u.id_usuario = p.id_usuario
         WHERE ${cond.join(' AND ')}
@@ -508,6 +509,7 @@ export class TrabajadoresService {
 
     const resultados = filas.map((f) => ({
       ...f,
+      ...this.calcularAntiguedad(f.fecha_registro),
       estado_disponibilidad: f.disponible ? 'disponible' : 'no disponible',
       etiqueta: f.total_calificaciones === 0 ? 'nuevo' : null,
       categorias: categorias
@@ -525,7 +527,7 @@ export class TrabajadoresService {
     const [fila]: any[] = await this.dataSource.query(
       `SELECT p.id_usuario, u.nombres, u.apellidos, p.descripcion, p.anios_experiencia,
               p.foto_perfil, p.calificacion_promedio::float AS calificacion_promedio,
-              p.total_calificaciones, (u.estado = 'activa') AS disponible
+            p.total_calificaciones, u.fecha_registro,(u.estado = 'activa') AS disponible
          FROM perfiles_trabajador p
          JOIN usuarios u ON u.id_usuario = p.id_usuario
         WHERE p.id_usuario = $1 AND p.estado_verificacion = 'aprobado' AND u.estado <> 'eliminada'`,
@@ -549,6 +551,7 @@ export class TrabajadoresService {
 
     return {
       ...fila,
+      ...this.calcularAntiguedad(fila.fecha_registro),
       estado_disponibilidad: fila.disponible ? 'disponible' : 'no disponible',
       etiqueta: fila.total_calificaciones === 0 ? 'nuevo' : null,
             ...relaciones,
@@ -1006,6 +1009,58 @@ export class TrabajadoresService {
     return fecha;
   }
 
+  private calcularAntiguedad(fechaRegistro: Date | string | null) {
+  if (!fechaRegistro) {
+    return {
+      antiguedad_texto: 'Fecha no disponible',
+      antiguedad_meses: 0,
+      tiene_insignia_antiguedad: false,
+    };
+  }
+
+  const fechaInicio =
+    fechaRegistro instanceof Date
+      ? new Date(fechaRegistro.getTime())
+      : new Date(fechaRegistro);
+
+  const hoy = new Date();
+
+  if (isNaN(fechaInicio.getTime()) || fechaInicio > hoy) {
+    return {
+      antiguedad_texto: 'Fecha no válida',
+      antiguedad_meses: 0,
+      tiene_insignia_antiguedad: false,
+    };
+  }
+
+  let anios = hoy.getFullYear() - fechaInicio.getFullYear();
+  let meses = hoy.getMonth() - fechaInicio.getMonth();
+  let dias = hoy.getDate() - fechaInicio.getDate();
+
+  if (dias < 0) {
+    meses--;
+    dias += new Date(hoy.getFullYear(), hoy.getMonth(), 0).getDate();
+  }
+
+  if (meses < 0) {
+    anios--;
+    meses += 12;
+  }
+
+  const mesesTotales = anios * 12 + meses;
+
+  const partes: string[] = [];
+
+  if (anios > 0) partes.push(`${anios} ${anios === 1 ? 'año' : 'años'}`);
+  if (meses > 0) partes.push(`${meses} ${meses === 1 ? 'mes' : 'meses'}`);
+  if (dias > 0) partes.push(`${dias} ${dias === 1 ? 'día' : 'días'}`);
+
+  return {
+    antiguedad_texto: partes.length > 0 ? partes.join(', ') : 'Menos de un día',
+    antiguedad_meses: mesesTotales,
+    tiene_insignia_antiguedad: mesesTotales >= 6,
+  };
+  }
   private formatearPerfil(perfil: PerfilTrabajador) {
     return {
       ...perfil,

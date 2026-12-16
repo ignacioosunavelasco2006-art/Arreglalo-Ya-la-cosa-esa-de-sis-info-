@@ -204,6 +204,10 @@ export interface PerfilPublico {
   disponible: boolean;
   estado_disponibilidad: string;
   etiqueta: string | null;
+  fecha_registro?: string | null;
+  antiguedad_texto?: string;
+  antiguedad_meses?: number;
+  tiene_insignia_antiguedad?: boolean;
   trabajos_completados: number;
   categorias: { id_categoria: number; nombre: string; precio_estimado: number | null }[];
   zonas: { id_zona: number; nombre: string }[];
@@ -227,6 +231,10 @@ export interface TrabajadorBusqueda {
   disponible: boolean;
   estado_disponibilidad: string;
   etiqueta: string | null;
+  fecha_registro?: string | null;
+  antiguedad_texto?: string;
+  antiguedad_meses?: number;
+  tiene_insignia_antiguedad?: boolean;
   categorias: {
     id_categoria: number;
     nombre: string;
