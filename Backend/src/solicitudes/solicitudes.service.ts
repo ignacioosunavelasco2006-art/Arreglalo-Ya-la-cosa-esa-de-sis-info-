@@ -18,6 +18,7 @@ import { Oferta } from '../entities/oferta.entity';
 
 import { SistemaService } from '../sistema/sistema.service';
 import { manejarErrorBd } from '../common/utilidades';
+import { InsigniasService } from '../insignias/insignias.service';
 
 import { CrearSolicitudDto } from './dto/crear-solicitud.dto';
 import { ActualizarSolicitudDto } from './dto/actualizar-solicitud.dto';
@@ -39,6 +40,7 @@ export class SolicitudesService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly sistema: SistemaService,
+    private readonly insignias: InsigniasService,
     @InjectRepository(Usuario)
     private readonly usuarioRepository: Repository<Usuario>,
     @InjectRepository(PerfilTrabajador)
@@ -516,21 +518,13 @@ async crearSolicitud(idCliente: number, dto: CrearSolicitudDto) {
     const ids = ofertas.map((o) => o.id_trabajador);
     const perfiles = ids.length > 0 ? await this.perfilRepository.find({ where: { id_usuario: In(ids) } }) : [];
     const usuarios = ids.length > 0 ? await this.usuarioRepository.find({ where: { id_usuario: In(ids) } }) : [];
-    const limiteExperto = await this.sistema.obtenerNumero('trabajos_min_experto', 4);
-    const conteos: { id_trabajador: number; n: number }[] =
-      ids.length > 0
-        ? await this.dataSource.query(
-            `SELECT id_trabajador, COUNT(*)::int AS n
-               FROM trabajos
-              WHERE id_trabajador = ANY($1) AND estado = 'terminado'
-              GROUP BY id_trabajador`,
-            [ids],
-          )
-        : [];
+        const resumenes = await this.insignias.resumenes(
+      perfiles.map((p) => ({ id: p.id_usuario, estadoPerfil: p.estado_verificacion })),
+    );
     return ofertas.map((o) => {
       const perfil = perfiles.find((p) => p.id_usuario === o.id_trabajador);
       const u = usuarios.find((x) => x.id_usuario === o.id_trabajador);
-      const completados = conteos.find((c) => Number(c.id_trabajador) === o.id_trabajador)?.n ?? 0;
+      const r = resumenes.get(o.id_trabajador);
       return {
         ...this.formatearOferta(o),
         trabajador: perfil
@@ -541,13 +535,8 @@ async crearSolicitud(idCliente: number, dto: CrearSolicitudDto) {
               total_calificaciones: perfil.total_calificaciones,
               anios_experiencia: perfil.anios_experiencia,
               etiqueta: perfil.total_calificaciones === 0 ? 'nuevo' : null,
-              trabajos_completados: completados,
-              insignia:
-                perfil.estado_verificacion !== 'aprobado'
-                  ? null
-                  : completados >= limiteExperto
-                    ? 'experto'
-                    : 'principiante',
+              trabajos_completados: r?.trabajos_completados ?? 0,
+              insignia: r?.insignia ?? null,
             }
           : null,
       };

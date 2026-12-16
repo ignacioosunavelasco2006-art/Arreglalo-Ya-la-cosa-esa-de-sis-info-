@@ -16,6 +16,7 @@ import { TrabajadorZona } from '../entities/trabajador-zona.entity';
 import { DisponibilidadTrabajador } from '../entities/disponibilidad-trabajador.entity';
 import { Inspeccion } from '../entities/inspeccion.entity';
 
+import { InsigniasService } from '../insignias/insignias.service';
 import { SistemaService } from '../sistema/sistema.service';
 import { UsuariosService } from '../usuarios/usuarios.service';
 import { manejarErrorBd } from '../common/utilidades';
@@ -50,6 +51,7 @@ export class TrabajadoresService {
     private readonly dataSource: DataSource,
     private readonly sistema: SistemaService,
     private readonly usuariosService: UsuariosService,
+    private readonly insignias: InsigniasService,
     @InjectRepository(Usuario)
     private readonly usuarioRepository: Repository<Usuario>,
     @InjectRepository(PerfilTrabajador)
@@ -108,36 +110,13 @@ export class TrabajadoresService {
   // Vista privada completa (el trabajador ve su estado y el motivo si fue observado)
   async obtenerMiPerfil(idUsuario: number) {
     const perfil = await this.buscarPerfil(idUsuario);
-    const { insignia, trabajos_completados } = await this.obtenerInsignia(idUsuario, perfil.estado_verificacion);
+    const { insignia, trabajos_completados } = await this.insignias.resumen(idUsuario, perfil.estado_verificacion);
     return {
       ...this.formatearPerfil(perfil), insignia, 
       trabajos_completados, 
       ...(await this.cargarRelaciones(idUsuario)),
       documentos: await this.obtenerDocumentos(idUsuario),
       tiene_datos_bancarios: await this.usuariosService.tieneDatosBancarios(idUsuario),
-    };
-  }
-
-  private async obtenerInsignia(idTrabajador: number, estadoPerfil: string) {
-    const [{ n }] = await this.dataSource.query(
-      `SELECT COUNT(*)::int AS n
-        FROM trabajos
-        WHERE id_trabajador = $1
-          AND estado = 'terminado'`,
-      [idTrabajador],
-    );
-    const cantidad = Number(n);
-    if (estadoPerfil !== 'aprobado') {
-      return { trabajos_completados: cantidad, insignia: null };
-    }
-    const limite = await this.sistema.obtenerNumero(
-      'trabajos_min_experto',
-      4,
-    );
-
-    return {
-      trabajos_completados: cantidad,
-      insignia: cantidad >= limite ? 'experto' : 'principiante',
     };
   }
 
@@ -241,7 +220,7 @@ export class TrabajadoresService {
             cancelaciones.canceladas_por_trabajador,
           ),
           total_calificaciones: Number(calificaciones.total_calificaciones),
-          ...(await this.obtenerInsignia(idTrabajador, perfil.estado_verificacion)),
+          ...(await this.insignias.resumen(idTrabajador, perfil.estado_verificacion)),
         },
       ],
     };
@@ -502,14 +481,6 @@ export class TrabajadoresService {
       cond.push(`(u.nombres ILIKE $${params.length} OR u.apellidos ILIKE $${params.length})`);
     }
 
-    const limiteExperto = await this.sistema.obtenerNumero(
-      'trabajos_min_experto',
-      4,
-    );
-
-    params.push(limiteExperto);
-    const parametroLimite = params.length;
-
     const filas: any[] = await this.dataSource.query(
       `SELECT
           p.id_usuario,
@@ -520,25 +491,7 @@ export class TrabajadoresService {
           p.foto_perfil,
           p.calificacion_promedio::float AS calificacion_promedio,
           p.total_calificaciones,
-          (u.estado = 'activa') AS disponible,
-
-          (
-            SELECT COUNT(*)::int
-            FROM trabajos t
-            WHERE t.id_trabajador = p.id_usuario
-              AND t.estado = 'terminado'
-          ) AS trabajos_completados,
-
-          CASE
-            WHEN (
-              SELECT COUNT(*)
-              FROM trabajos t
-              WHERE t.id_trabajador = p.id_usuario
-                AND t.estado = 'terminado'
-            ) >= $${parametroLimite}
-            THEN 'experto'
-            ELSE 'principiante'
-          END AS insignia
+          (u.estado = 'activa') AS disponible
 
         FROM perfiles_trabajador p
         JOIN usuarios u ON u.id_usuario = p.id_usuario
@@ -556,6 +509,9 @@ export class TrabajadoresService {
     }
 
     const ids = filas.map((f) => f.id_usuario);
+        const resumenes = await this.insignias.resumenes(
+      filas.map((f) => ({ id: f.id_usuario, estadoPerfil: 'aprobado' })),
+    );
     const categorias: any[] = await this.dataSource.query(
       `SELECT tc.id_trabajador, tc.id_categoria, c.nombre, tc.precio_estimado::float AS precio_estimado
          FROM trabajador_categorias tc JOIN categorias_servicio c ON c.id_categoria = tc.id_categoria
@@ -571,6 +527,7 @@ export class TrabajadoresService {
 
     const resultados = filas.map((f) => ({
       ...f,
+      ...resumenes.get(f.id_usuario),
       estado_disponibilidad: f.disponible ? 'disponible' : 'no disponible',
       etiqueta: f.total_calificaciones === 0 ? 'nuevo' : null,
       categorias: categorias
@@ -606,7 +563,7 @@ export class TrabajadoresService {
       [id],
     );
 
-    const { trabajos_completados, insignia } = await this.obtenerInsignia(id, 'aprobado');
+    const { trabajos_completados, insignia } = await this.insignias.resumen(id, 'aprobado');
 
     return {
       ...fila,
