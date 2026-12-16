@@ -26,6 +26,7 @@ import { CrearInspeccionDto } from './dto/crear-inspeccion.dto';
 import { RegistrarResultadoDto } from './dto/registrar-resultado.dto';
 import { ReprogramarInspeccionDto } from './dto/reprogramar-inspeccion.dto';
 import { BuscarTrabajadoresDto } from './dto/buscar-trabajadores.dto';
+import { DestacadosQueryDto } from './dto/destacados-query.dto';
 
 import { Roles } from '../auth/decorators/roles.decorator';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
@@ -189,6 +190,13 @@ export class TrabajadoresController {
 
   // ================= BÚSQUEDA Y PERFIL PÚBLICO =================
 
+    // Prestadores destacados del mes (cualquier usuario con sesión).
+  // Va antes de @Get(':id'): si no, Nest tomaría "destacados" como un id.
+  @Get('destacados')
+  destacados(@Query() filtros: DestacadosQueryDto) {
+    return this.trabajadoresService.obtenerDestacados(filtros.mes);
+  }
+  
   @Get()
   buscar(@Query() filtros: BuscarTrabajadoresDto) {
     return this.trabajadoresService.buscar(filtros);

@@ -528,3 +528,22 @@ export interface RendimientoRespuesta {
   };
   trabajadores: RendimientoTrabajador[];
 }
+
+// ---------- Prestadores destacados del mes ----------
+export interface PrestadorDestacado {
+  posicion: number;
+  id_usuario: number;
+  nombres: string;
+  apellidos: string;
+  foto_perfil: string | null;
+  servicios_completados: number;
+  calificacion_promedio: number;
+  total_calificaciones: number;
+  categorias: string[];
+}
+
+export interface DestacadosRespuesta {
+  mes: string;
+  prestadores: PrestadorDestacado[];
+  mensaje?: string;
+}

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { ACCESOS_POR_ROL, NOMBRE_ROL } from '../core/menu';
 import { ResumenInspector } from './inspector/resumen-inspector';
+import { PrestadoresDestacados } from './prestadores-destacados';
 
 const ICONO: Record<string, string> = {
   '/solicitudes/nueva': '➕',
@@ -38,7 +39,7 @@ const DESCRIPCION_ROL: Record<string, string> = {
 @Component({
   selector: 'app-inicio',
   standalone: true,
-  imports: [RouterLink, ResumenInspector],
+  imports: [RouterLink, ResumenInspector, PrestadoresDestacados], 
   template: `
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div>
@@ -58,7 +59,7 @@ const DESCRIPCION_ROL: Record<string, string> = {
     @if (auth.rolActivo() === 'supervisor' || auth.rolActivo() === 'super_supervisor') {
       <app-resumen-inspector />
     }
-
+    <app-prestadores-destacados />
     <div class="row g-3 mt-1">
       @for (item of accesos(); track item.ruta) {
         <div class="col-md-6 col-lg-4">
